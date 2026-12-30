@@ -36,6 +36,9 @@ class Comment < ApplicationRecord
     nil
   end
 
+  # Nobody has edited or moderated it since it arrived.
+  def untouched? = !approved? && updated_at == created_at
+
   def approve! = update!(approved: true)
   def unapprove! = transaction { event&.delete; update!(approved: false) }
 

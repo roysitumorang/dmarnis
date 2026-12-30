@@ -5,7 +5,6 @@ class Api::V1::Admin::TrashController < Api::V1::Admin::BaseController
   end
 
   def index
-    Article.purge_trash(site)
     scope = site.all_articles.trashed.includes(:user).order(deleted_at: :desc)
     render json: present.page(paginate(scope)) { |article| present.trashed(article) }.merge(days: Article::TRASH_DAYS)
   end

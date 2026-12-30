@@ -1,7 +1,9 @@
+# The pool covers web threads, job threads and the queue's own bookkeeping.
+# Connections are only opened when they are needed.
 default: &default
   adapter: postgresql
   encoding: unicode
-  max_connections: <%= ENV.fetch("DB_POOL") { ENV.fetch("RAILS_MAX_THREADS", 5) } %>
+  max_connections: <%= ENV.fetch("DB_POOL") { ENV.fetch("RAILS_MAX_THREADS", 3).to_i + ENV.fetch("JOB_THREADS", 2).to_i + 6 } %>
   # PGHOST, PGPORT, PGUSER and PGPASSWORD are read by libpq when set.
 
 development:

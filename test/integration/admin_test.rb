@@ -116,7 +116,7 @@ class AdminTest < ActionDispatch::IntegrationTest
     @article.trash!
     travel(29.days) { Article.purge_trash }
     assert Article.exists?(@article.id)
-    travel(31.days) { Article.purge_trash(@site) }
+    travel(31.days) { PurgeJob.perform_now }
     assert_not Article.exists?(@article.id)
   end
 

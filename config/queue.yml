@@ -1,0 +1,19 @@
+# Two threads are plenty for mail, pictures and spam checks. Waiting jobs are
+# looked for once a second, which costs PostgreSQL next to nothing.
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 500
+  workers:
+    - queues: "*"
+      threads: <%= ENV.fetch("JOB_THREADS", 2) %>
+      polling_interval: 1
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+
+production:
+  <<: *default

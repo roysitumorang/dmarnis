@@ -39,7 +39,8 @@ Everything is under `/api/v1`. Errors look like `{"error": "...", "fields": {"ti
 - **Don't expose the API directly.** Only the client, or a proxy you run, should reach it, because it trusts `X-Forwarded-Host`.
 - **Pages** are cached in memory per process. Any content change moves a site to new cache keys, so nothing has to be expired.
 - **Permalink dates** are in UTC, so changing a site's time zone doesn't break links.
-- **Trash** is emptied after 30 days, when someone opens the admin overview or by `bin/rails dmarnis:purge`.
+- **Background jobs** are kept in PostgreSQL by [Solid Queue](https://github.com/rails/solid_queue) and run inside the web server, so there is nothing else to start. They send mail, make picture copies, ask Akismet about comments, and empty the trash every night after 30 days.
+- **Jobs that keep failing** stay in the database. `bin/rails dmarnis:jobs` shows them and `bin/rails dmarnis:retry_failed` tries them again.
 - **Pictures** uploaded under Assets get WebP copies in up to four widths when an article using them is saved. `bin/rails dmarnis:rerender` does it for older articles.
 - **Moved articles** get an automatic redirect from their old address.
 - **Ids** are UUID v7, made by PostgreSQL's `uuidv7()`. They sort by creation time.
@@ -51,6 +52,8 @@ Everything is under `/api/v1`. Errors look like `{"error": "...", "fields": {"ti
 | `DATABASE_URL`, `SECRET_KEY_BASE` | Required |
 | `UPLOADS_ROOT` | Put this on storage that survives a deploy |
 | `MAIL_FROM`, `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Password reset mail |
+| `JOB_THREADS` | Jobs that can run at once, 2 by default |
+| `SOLID_QUEUE_IN_PUMA` | Set to `0` to run jobs in a process of their own, started with `bin/jobs`. Do this with several web servers or Puma workers |
 | `PAGE_CACHE_MB` | Page cache per process, 32 by default |
 | `DISABLE_SSL` | Set only when visitors don't use HTTPS |
 
