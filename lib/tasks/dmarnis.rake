@@ -2,6 +2,23 @@ namespace :dmarnis do
   desc "Empty old trash and other leftovers now instead of tonight"
   task(purge: :environment) { PurgeJob.perform_now }
 
+  desc "Show the logged changes to one row, e.g. bin/rails 'dmarnis:history[articles,ID]'"
+  task :history, %i[table id] => :environment do |_, args|
+    logs = AuditLog.where(table_name: args.table, row_id: args.id).oldest_first.to_a
+    logins = User.where(id: logs.map(&:user_id)).pluck(:id, :login).to_h
+    logs.each do |log|
+      puts "#{log.created_at.iso8601} #{log.action} by #{logins.fetch(log.user_id, log.user_id || 'the system')}"
+      (log.new_values || log.old_values).each { |name, value| puts "  #{name}: #{value.to_s.truncate(100)}" } if log.action != "delete"
+    end
+  end
+
+  desc "Bring back something deleted less than 30 days ago, e.g. bin/rails 'dmarnis:restore[Comment,ID]'"
+  task :restore, %i[model id] => :environment do |_, args|
+    models = { "Site" => Site, "Section" => Section, "Article" => Article, "Comment" => Comment, "Asset" => Asset, "Redirect" => Redirect }
+    models.fetch(args.model).trashed.find(args.id).restore!
+    puts "Restored."
+  end
+
   desc "Show what background jobs are doing"
   task jobs: :environment do
     puts "waiting #{SolidQueue::ReadyExecution.count}, scheduled #{SolidQueue::ScheduledExecution.count}, " \
@@ -27,7 +44,7 @@ namespace :dmarnis do
 
   desc "Create the first site and administrator (SITE_HOST, SITE_TITLE, ADMIN_LOGIN, ADMIN_EMAIL, ADMIN_PASSWORD)"
   task setup: :environment do
-    abort "A site already exists. Add more under Admin > Sites." if Site.exists?
+    abort "A site already exists. Add more under Admin > Sites." if Site.kept.exists?
 
     password = ENV["ADMIN_PASSWORD"].presence || SecureRandom.alphanumeric(16)
     ActiveRecord::Base.transaction do

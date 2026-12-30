@@ -22,7 +22,8 @@ class Api::V1::Admin::SectionsController < Api::V1::Admin::BaseController
   end
 
   def destroy
-    @section.destroy ? head(:no_content) : render_invalid(@section)
+    @section.trash!
+    head :no_content
   end
 
   def order

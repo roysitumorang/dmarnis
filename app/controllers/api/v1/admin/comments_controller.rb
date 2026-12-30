@@ -34,13 +34,13 @@ class Api::V1::Admin::CommentsController < Api::V1::Admin::BaseController
   end
 
   def destroy
-    @comment.destroy!
+    @comment.trash!
     head :no_content
   end
 
   def purge
     comments = site.comments.where(id: Array(params[:ids])).to_a
-    Comment.transaction { comments.each(&:destroy!) }
+    Comment.transaction { comments.each(&:trash!) }
     render json: { deleted: comments.size }
   end
 

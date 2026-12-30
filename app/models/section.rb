@@ -1,4 +1,6 @@
 class Section < ApplicationRecord
+  include Trashable
+
   # First parts of addresses that mean something else.
   RESERVED = %w[admin account api rails feed up _app].freeze
   PATH_FORMAT = %r{\A[\w\-]+(/[\w\-]+)*\z}
@@ -13,7 +15,7 @@ class Section < ApplicationRecord
   before_validation :assign_defaults, on: :create
 
   validates :name, presence: true
-  validates :path, uniqueness: { scope: :site_id, case_sensitive: false }
+  validates :path, uniqueness: { scope: :site_id, case_sensitive: false, conditions: -> { kept } }
   validates :path, format: { with: PATH_FORMAT }, unless: :home?
   validate { errors.add(:path, "can't start with #{path.to_s.split('/').first}") if RESERVED.include?(path.to_s.split("/").first) }
   validates :archive_path, format: { with: /\A[\w\-]+\z/ }
@@ -37,7 +39,7 @@ class Section < ApplicationRecord
   end
 
   def comments
-    Comment.approved.on_kept_articles.where(article_id: assigned_sections.select(:article_id)).newest_first
+    Comment.kept.approved.on_kept_articles.where(article_id: assigned_sections.select(:article_id)).newest_first
   end
 
   def reorder_articles!(ids)
@@ -45,6 +47,12 @@ class Section < ApplicationRecord
       ids.each_with_index { |id, index| assigned_sections.where(article_id: id).update_all(position: index) }
       site.touch
     end
+  end
+
+  def trash!
+    raise ActiveRecord::RecordInvalid, self if home? && errors.add(:base, "The home section can't be deleted")
+
+    super
   end
 
   private

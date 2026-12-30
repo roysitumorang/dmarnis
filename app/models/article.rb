@@ -1,19 +1,19 @@
 class Article < ApplicationRecord
   include Taggable
+  include Trashable
 
   VERSION_LIMIT = 5
   VERSIONED = %w[title excerpt body].freeze
-  TRASH_DAYS = 30
 
   belongs_to :site, touch: true
   belongs_to :user
   belongs_to :updater, class_name: "User", optional: true
 
   has_many :assigned_sections, dependent: :delete_all
-  has_many :sections, -> { order(:name) }, through: :assigned_sections
+  has_many :sections, -> { kept.order(:name) }, through: :assigned_sections
   has_many :assigned_assets, -> { order(:position) }, dependent: :delete_all
-  has_many :assets, through: :assigned_assets
-  has_many :comments, dependent: :delete_all
+  has_many :assets, -> { kept }, through: :assigned_assets
+  has_many :comments, -> { kept }, dependent: :delete_all
   has_many :events, dependent: :delete_all
   has_many :versions, -> { order(version: :desc) }, class_name: "ArticleVersion", dependent: :delete_all
   has_many :autosaves, dependent: :delete_all
@@ -34,8 +34,6 @@ class Article < ApplicationRecord
   after_save :keep_old_addresses
   after_commit :prepare_images, on: %i[create update]
 
-  scope :kept, -> { where(deleted_at: nil) }
-  scope :trashed, -> { where.not(deleted_at: nil) }
   scope :published, -> { kept.where(published_at: ..Time.current) }
   scope :drafts, -> { kept.where(published_at: nil) }
   scope :newest_first, -> { order(published_at: :desc, id: :desc) }
@@ -48,9 +46,6 @@ class Article < ApplicationRecord
           query: query.to_s, like: "%#{sanitize_sql_like(query.to_s)}%")
   }
 
-  def self.purge_trash = trashed.where(deleted_at: ...TRASH_DAYS.days.ago).find_each(&:destroy!)
-
-  def trashed? = deleted_at.present?
   def published? = persisted? && !trashed? && published_at.present? && published_at <= Time.current
   def status = published? ? :published : (published_at ? :scheduled : :draft)
 
@@ -68,13 +63,6 @@ class Article < ApplicationRecord
     build_html
     update_columns(body_html:, excerpt_html:)
     prepare_images(force: true)
-  end
-
-  def trash!
-    transaction do
-      update_columns(deleted_at: Time.current)
-      site.touch
-    end
   end
 
   # Another article may have taken the permalink meanwhile; then a new one is made.
@@ -106,7 +94,7 @@ class Article < ApplicationRecord
 
   def refresh_comments_count!
     self.class.where(id:).update_all(<<~SQL.squish)
-      comments_count = (SELECT count(*) FROM comments WHERE comments.article_id = articles.id AND comments.approved)
+      comments_count = (SELECT count(*) FROM comments WHERE comments.article_id = articles.id AND comments.approved AND comments.deleted_at IS NULL)
     SQL
   end
 

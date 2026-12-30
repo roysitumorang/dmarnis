@@ -6,12 +6,14 @@
 # Automatic ones are made when a public article's address changes. They also cover
 # the addresses below it, such as its comment feed.
 class Redirect < ApplicationRecord
+  include Trashable
+
   belongs_to :site, touch: true
 
   normalizes :source, with: ->(value) { value.strip.sub(%r{\Ahttps?://[^/]+}, "").delete_prefix("/").chomp("/") }
   normalizes :target, with: ->(value) { value.strip.presence }
 
-  validates :source, presence: true, uniqueness: { scope: :site_id }
+  validates :source, presence: true, uniqueness: { scope: :site_id, conditions: -> { kept } }
   validates :target, format: { with: %r{\A(/(?!/)|https?://)}, message: "must start with / or http(s)://" }, allow_nil: true
 
   scope :automatic, -> { where(automatic: true) }

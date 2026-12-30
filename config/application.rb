@@ -24,6 +24,9 @@ module Dmarnis
 
     config.x.mail_from = ENV.fetch("MAIL_FROM", "dmarnis@localhost")
 
+    # Triggers and functions only fit in db/structure.sql, not in schema.rb.
+    config.active_record.schema_format = :sql
+
     # Jobs are kept in PostgreSQL. Finished ones are cleared after a day.
     config.active_job.queue_adapter = :solid_queue
     config.solid_queue.clear_finished_jobs_after = 1.day

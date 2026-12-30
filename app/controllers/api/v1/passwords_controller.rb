@@ -12,7 +12,9 @@ class Api::V1::PasswordsController < ApplicationController
     user = User.find_by_password_reset_token(params[:token].to_s)
     return render_error("That reset link is invalid or has expired.", :not_found) unless user&.enabled? && user.member_of?(site)
     return render_error("Enter a new password.", :unprocessable_content) if params[:password].blank?
-    return render_invalid(user) unless user.update(password: params[:password].to_s, password_confirmation: params[:password_confirmation].to_s)
+
+    passwords = { password: params[:password].to_s, password_confirmation: params[:password_confirmation].to_s }
+    return render_invalid(user) unless Audit.as(user) { user.update(passwords) }
 
     user.sessions.destroy_all
     head :no_content

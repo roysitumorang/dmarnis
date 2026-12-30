@@ -18,7 +18,7 @@ class Api::V1::CommentsController < ApplicationController
       return render(json: { comment: PublicPresenter.new(site).comment(comment, article) })
     end
 
-    CommentModerator.new(site).accept(comment)
+    Audit.as(comment.user) { CommentModerator.new(site).accept(comment) }
     render json: { id: comment.id, approved: comment.approved, url: "#{site.article_path(article)}/comments/#{comment.id}#comment-#{comment.id}" }, status: :created
   end
 end
