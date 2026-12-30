@@ -3,6 +3,8 @@ class Admin::OverviewController < Admin::BaseController
   rate_limit to: 30, within: 3.minutes, only: :feed
 
   def index
+    Article.purge_trash(site)
+    Autosave.purge_expired
     today = Time.zone.today
     @events = site.events.newest_first.includes(:article, :user, :comment).limit(50).group_by do |event|
       case event.created_at.to_date

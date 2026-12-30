@@ -20,6 +20,7 @@ class Comment < ApplicationRecord
 
   scope :approved, -> { where(approved: true) }
   scope :unapproved, -> { where(approved: false) }
+  scope :on_kept_articles, -> { where(article_id: Article.kept.select(:id)) }
   scope :oldest_first, -> { order(:created_at, :id) }
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 

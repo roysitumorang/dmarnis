@@ -41,7 +41,7 @@ class AdminTest < ActionDispatch::IntegrationTest
     delete admin_article_path(theirs)
     assert Article.exists?(theirs.id)
     delete admin_article_path(@article)
-    assert_not Article.exists?(@article.id)
+    assert @article.reload.trashed?
   end
 
   test "site administrators can't touch global administrators or shared accounts" do

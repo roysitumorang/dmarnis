@@ -1,6 +1,6 @@
 <% content_for :title, @asset.title %>
 <div class="heading"><h1><%= @asset.title %></h1>
-  <%= button_to "Delete", admin_asset_path(@asset), method: :delete, class: "link danger", data: { confirm: "Delete this file?" } if site_admin? || @asset.user == current_user %></div>
+  <%= button_to "Delete", admin_asset_path(@asset), method: :delete, class: "link danger", data: { confirm: "Delete this file?" } if can_remove?(@asset) %></div>
 <p class="asset-line"><%= asset_thumbnail @asset %></p>
 <%= form_with model: @asset, url: admin_asset_path(@asset), scope: :asset, class: "narrow" do |f| %>
   <%= errors_for @asset %>

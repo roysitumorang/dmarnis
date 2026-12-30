@@ -1,0 +1,7 @@
+<% autosaves.each do |autosave| %>
+  <div class="flash flash-alert row-actions">
+    <span>Unsaved copy of "<%= truncate autosave.title, length: 60 %>" from <%= when_text autosave.updated_at %>.</span>
+    <%= link_to "Open it", url_for(autosave: autosave.id) %>
+    <%= button_to "Discard", admin_autosave_path(autosave), method: :delete, class: "link danger", data: { confirm: "Discard this unsaved copy?" } %>
+  </div>
+<% end %>

@@ -5,7 +5,7 @@ class Admin::SectionsController < Admin::BaseController
   def index
     @sections = site.sections
     @section = Section.new(articles_per_page: site.articles_per_page)
-    @counts = AssignedSection.where(section_id: @sections.map(&:id)).group(:section_id).count
+    @counts = AssignedSection.joins(:article).merge(Article.kept).where(section_id: @sections.map(&:id)).group(:section_id).count
   end
 
   def create

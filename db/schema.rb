@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -75,8 +75,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.virtual "search_vector", type: :tsvector, as: "((setweight(to_tsvector('simple'::regconfig, (COALESCE(title, ''::character varying))::text), 'A'::\"char\") || setweight(to_tsvector('simple'::regconfig, COALESCE(excerpt, ''::text)), 'B'::\"char\")) || setweight(to_tsvector('simple'::regconfig, COALESCE(body, ''::text)), 'C'::\"char\"))", stored: true
+    t.string "meta_description"
+    t.datetime "deleted_at"
+    t.index ["deleted_at"], name: "index_articles_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["search_vector"], name: "index_articles_on_search_vector", using: :gin
-    t.index ["site_id", "permalink"], name: "index_articles_on_site_id_and_permalink", unique: true
+    t.index ["site_id", "permalink"], name: "index_articles_on_site_id_and_permalink", unique: true, where: "(deleted_at IS NULL)"
     t.index ["site_id", "published_at"], name: "index_articles_on_site_id_and_published_at"
     t.index ["title"], name: "index_articles_on_title_trigrams", opclass: :gin_trgm_ops, using: :gin
     t.index ["updater_id"], name: "index_articles_on_updater_id"
@@ -108,6 +111,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
     t.integer "position", default: 0, null: false
     t.index ["article_id", "section_id"], name: "index_assigned_sections_on_article_id_and_section_id", unique: true
     t.index ["section_id", "position"], name: "index_assigned_sections_on_section_id_and_position"
+  end
+
+  create_table "autosaves", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "site_id", null: false
+    t.uuid "user_id", null: false
+    t.uuid "article_id"
+    t.jsonb "fields", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["article_id"], name: "index_autosaves_on_article_id"
+    t.index ["site_id"], name: "index_autosaves_on_site_id"
+    t.index ["user_id", "site_id", "article_id"], name: "index_autosaves_on_user_id_and_site_id_and_article_id"
   end
 
   create_table "comments", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -164,6 +179,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
     t.string "target"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "automatic", default: false, null: false
     t.index ["site_id", "source"], name: "index_redirects_on_site_id_and_source", unique: true
   end
 
@@ -254,6 +270,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000002) do
   add_foreign_key "assigned_assets", "assets", on_delete: :cascade
   add_foreign_key "assigned_sections", "articles", on_delete: :cascade
   add_foreign_key "assigned_sections", "sections", on_delete: :cascade
+  add_foreign_key "autosaves", "articles", on_delete: :cascade
+  add_foreign_key "autosaves", "sites", on_delete: :cascade
+  add_foreign_key "autosaves", "users", on_delete: :cascade
   add_foreign_key "comments", "articles", on_delete: :cascade
   add_foreign_key "comments", "sites", on_delete: :cascade
   add_foreign_key "comments", "users", on_delete: :nullify

@@ -1,10 +1,10 @@
 <% content_for :title, "Redirects" %>
 <h1>Redirects</h1>
-<p class="muted">Use * to match anything and ? to match one part of the path. $1, $2 and so on put the matches in the new address. The first match wins.</p>
+<p class="muted">Use * to match anything and ? to match one part of the path. $1, $2 and so on put the matches in the new address. The first match wins. Automatic ones appear when a published article's address changes.</p>
 <% if @redirects.empty? %><p class="empty">No redirects yet.</p><% end %>
 <ul class="list">
   <% @redirects.each do |redirect| %>
-    <li><div class="grow"><code>/<%= redirect.source %></code> → <%= redirect.deny? ? "Not found" : tag.code(redirect.target) %></div>
+    <li><div class="grow"><code>/<%= redirect.source %></code> → <%= redirect.deny? ? "Not found" : tag.code(redirect.target) %> <% if redirect.automatic? %><span class="badge">Automatic</span><% end %></div>
       <span class="row-actions"><%= button_to "Remove", admin_redirect_path(redirect), method: :delete, class: "link danger" %></span></li>
   <% end %>
 </ul>

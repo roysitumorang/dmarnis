@@ -7,7 +7,7 @@ module PublicPages
 
   private
 
-  def renderer = @renderer ||= PageRenderer.new(site)
+  def renderer = @renderer ||= PageRenderer.new(site, base_url: canonical_base_url, path: "/#{params[:path]}")
 
   def render_theme(type, section: nil, assigns: {}, status: :ok)
     render html: renderer.render(type, section:, assigns:).html_safe, layout: false, status:

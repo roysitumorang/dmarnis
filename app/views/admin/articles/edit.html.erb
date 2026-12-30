@@ -5,10 +5,11 @@
     <%= link_to "Preview", preview_admin_article_path(@article) %>
     <%= link_to "View", site.article_path(@article) if @article.published? && @article.errors.empty? %>
     <%= link_to "Comments", admin_article_comments_path(@article) %>
-    <%= button_to "Delete", admin_article_path(@article), method: :delete, class: "link danger", data: { confirm: "Delete this article and its comments?" } if site_admin? || @article.user == current_user %>
+    <%= button_to "Move to trash", admin_article_path(@article), method: :delete, class: "link danger" if can_remove?(@article) %>
   </span>
 </div>
 <% if @version %><p class="flash flash-notice">You're looking at revision <%= @version.version %>. Save to bring it back.</p><% end %>
+<% if @autosave %><p class="flash flash-notice">This is your unsaved copy from <%= when_text @autosave.updated_at %>. Save to keep it.</p><% end %>
 <%= render "form", article: @article %>
 
 <div class="columns">

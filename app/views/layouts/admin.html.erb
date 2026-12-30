@@ -21,7 +21,7 @@
     </header>
     <nav class="main" aria-label="Admin">
       <%= nav_link "Overview", admin_root_path, "overview" %>
-      <%= nav_link "Articles", admin_articles_path, "articles" %>
+      <%= nav_link "Articles", admin_articles_path, "articles", "trash" %>
       <%= nav_link "Comments", admin_comments_path, "comments" %>
       <%= nav_link "Assets", admin_assets_path, "assets" %>
       <% if site_admin? %>

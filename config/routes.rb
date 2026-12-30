@@ -18,6 +18,8 @@ Rails.application.routes.draw do
       resources :comments, only: %i[index create edit update]
       resource :asset_assignments, only: %i[create update destroy]
     end
+    resources :trash, only: %i[index update destroy], controller: "trash"
+    resources :autosaves, only: %i[update destroy]
     resources :comments, only: %i[index destroy] do
       member do
         post :approve
@@ -54,6 +56,8 @@ Rails.application.routes.draw do
   get ":directory/:filename", to: "theme_files#show", format: false, as: :theme_file,
       constraints: { directory: /stylesheets|javascripts|images/, filename: /[^\/]+/ }
 
+  get "sitemap.xml", to: "seo#sitemap", format: false, as: :sitemap
+  get "robots.txt", to: "seo#robots", format: false
   get "feed/*path", to: "feeds#show", format: false, as: :feed
 
   # Everything else belongs to the site's sections and articles. Active Storage

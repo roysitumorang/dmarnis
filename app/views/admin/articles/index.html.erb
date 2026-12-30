@@ -1,5 +1,5 @@
 <% content_for :title, "Articles" %>
-<div class="heading"><h1>Articles</h1><%= link_to "New article", new_admin_article_path, class: "button" %></div>
+<div class="heading"><h1>Articles</h1><span class="row-actions"><%= link_to "Trash", admin_trash_index_path %> <%= link_to "New article", new_admin_article_path, class: "button" %></span></div>
 <%= form_with url: admin_articles_path, method: :get, class: "filters" do |f| %>
   <%= f.search_field :q, value: params[:q], placeholder: "Search", "aria-label": "Search" %>
   <%= f.select :filter, options_for_select([ [ "Everything", "" ], [ "Title", "title" ], [ "Tags", "tags" ], [ "Drafts only", "draft" ] ], params[:filter]), {}, "aria-label": "Search in" %>
