@@ -4,7 +4,7 @@ A multi-site publishing system: a rewrite of [Mephisto](https://github.com/mephi
 
 ## Run it
 
-Needs Ruby 3.3 or newer (`.ruby-version` pins 4.0.10), PostgreSQL 18 or newer, and libvips for thumbnails.
+Needs Ruby 3.3 or newer (`.ruby-version` pins 4.1.0), PostgreSQL 18 or newer, and libvips for thumbnails.
 
 ```sh
 bundle install
