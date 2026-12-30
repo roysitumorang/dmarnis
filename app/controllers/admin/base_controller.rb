@@ -3,7 +3,7 @@
 class Admin::BaseController < ApplicationController
   layout "admin"
   before_action :require_login
-  helper_method :current_user, :site_admin?
+  helper_method :current_user, :site_admin?, :can_remove?
 
   rescue_from ActiveRecord::RecordNotFound, with: :not_found
 
@@ -11,6 +11,8 @@ class Admin::BaseController < ApplicationController
 
   def current_user = Current.user
   def site_admin? = current_user.admin_of?(site)
+
+  def can_remove?(record) = site_admin? || record.user == current_user
 
   def require_login
     return if resume_session

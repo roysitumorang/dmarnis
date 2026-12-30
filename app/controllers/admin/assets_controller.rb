@@ -33,7 +33,7 @@ class Admin::AssetsController < Admin::BaseController
   end
 
   def destroy
-    return redirect_to(admin_assets_path, alert: "You can only delete your own files.") unless site_admin? || @asset.user == current_user
+    return redirect_to(admin_assets_path, alert: "You can only delete your own files.") unless can_remove?(@asset)
 
     @asset.destroy!
     redirect_to admin_assets_path, notice: "The file was deleted.", status: :see_other

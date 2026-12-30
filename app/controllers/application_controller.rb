@@ -15,6 +15,13 @@ class ApplicationController < ActionController::Base
 
   def use_site_time_zone(&) = Time.use_zone(site.timezone, &)
 
+  # Unknown host names show the first site, so links that leave the page always
+  # name the site's own host.
+  def canonical_base_url
+    request.host == site.host ? request.base_url : "#{request.protocol}#{site.host}"
+  end
+  helper_method :canonical_base_url
+
   def not_found
     render file: Rails.public_path.join("404.html"), layout: false, status: :not_found
   end

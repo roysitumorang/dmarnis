@@ -1,7 +1,10 @@
 # Renders a public page: picks the template and layout, then runs Liquid.
 class PageRenderer
-  def initialize(site)
+  def initialize(site, base_url:, path: "/", noindex: false)
     @site = site
+    @base_url = base_url
+    @path = path
+    @noindex = noindex
   end
 
   def render(type, section: nil, assigns: {})
@@ -16,8 +19,9 @@ class PageRenderer
       end
     base = type == :page ? :single : type
     drops = { "site" => @site.to_liquid(section), "section" => section&.to_liquid(current: true), "mode" => type.to_s }
-    theme.render(theme.template_for(base, template_choice), theme.template_for(:layout, layout_choice),
+    html = theme.render(theme.template_for(base, template_choice), theme.template_for(:layout, layout_choice),
                  drops.merge(assigns), { site: @site })
+    PageMeta.new(@site, base_url: @base_url, path: @path, noindex: @noindex, type:, section:, article: assigns["article"]&.record).insert_into(html)
   end
 
   # Themes can override short messages with e.g. templates/__thanks_for_comment.liquid.

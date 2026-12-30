@@ -1,9 +1,13 @@
 class Site < ApplicationRecord
   has_many :sections, -> { ordered }, dependent: :destroy
-  has_many :articles, dependent: :destroy
-  has_many :comments, dependent: :delete_all
+  # Everything about an article in the trash is hidden, so the plain associations
+  # leave it out. Deleting the site goes through all_articles.
+  has_many :all_articles, class_name: "Article", dependent: :destroy
+  has_many :articles, -> { kept }
+  has_many :comments, -> { on_kept_articles }
   has_many :assets, dependent: :destroy
-  has_many :events, dependent: :delete_all
+  has_many :events, -> { on_kept_articles }
+  has_many :autosaves, dependent: :delete_all
   has_many :memberships, dependent: :delete_all
   has_many :members, through: :memberships, source: :user
   has_many :redirects, dependent: :delete_all
@@ -54,6 +58,12 @@ class Site < ApplicationRecord
     scope.newest_first.first
   rescue ArgumentError # e.g. month 13
     nil
+  end
+
+  # The one address search engines should use for an article.
+  def canonical_path(article)
+    section = article.sections.select(&:paged?).min_by { |candidate| [ candidate.name, candidate.id ] } or return article_path(article)
+    section.url_path(section.ordered_articles.first == article ? nil : article.permalink)
   end
 
   def article_path(article) = Permalink.new(permalink_style).build(article)

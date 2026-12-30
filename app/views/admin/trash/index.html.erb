@@ -1,0 +1,19 @@
+<% content_for :title, "Trash" %>
+<div class="heading"><h1>Trash</h1><%= link_to "Back to articles", admin_articles_path %></div>
+<p class="muted">Articles here are hidden from the site. After <%= Article::TRASH_DAYS %> days they're deleted for good, along with their comments.</p>
+<% if @articles.none? %><p class="empty">The trash is empty.</p><% else %>
+<ul class="list">
+  <% @articles.each do |article| %>
+    <li>
+      <div class="grow"><%= article.title %> <span class="muted"><%= article.user.login %> · deleted <%= when_text article.deleted_at %> · <%= pluralize article.comments.size, "comment" %></span></div>
+      <% if can_remove?(article) %>
+        <span class="row-actions">
+          <%= button_to "Restore", admin_trash_path(article), method: :patch, class: "link" %>
+          <%= button_to "Delete for good", admin_trash_path(article), method: :delete, class: "link danger", data: { confirm: "Delete this article and its comments for good?" } %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+<% end %>
+<%= pager @articles %>

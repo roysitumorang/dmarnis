@@ -1,16 +1,21 @@
-<%= form_with model: article, url: (article.persisted? ? admin_article_path(article) : admin_articles_path), scope: :article, id: "article-form", class: "columns" do |f| %>
+<%= render "autosaves", autosaves: @autosaves if @autosaves %>
+<%= form_with model: article, url: (article.persisted? ? admin_article_path(article) : admin_articles_path), scope: :article, id: "article-form", class: "columns", data: { autosave: true } do |f| %>
   <section>
+    <% autosave_id = @autosave&.id || params[:autosave_id].presence || SecureRandom.uuid_v7 %>
+    <%= hidden_field_tag :autosave_id, autosave_id, id: nil, data: { url: admin_autosave_path(autosave_id, article_id: (article.id if article.persisted?)) } %>
     <%= errors_for article %>
     <%= field(f, :title) { |o| f.text_field :title, required: true, **o } %>
     <%= field(f, :excerpt, hint: "Optional. Shown in lists instead of the full text.") { |o| f.text_area :excerpt, rows: 4, **o } %>
     <%= field(f, :body) { |o| f.text_area :body, rows: 20, **o } %>
     <%= field(f, :tag_list, "Tags", hint: "Separate tags with commas.") { |o| f.text_field :tag_list, **o } %>
+    <%= field(f, :meta_description, "Search description", hint: "Shown in search results and link previews. Leave blank to use the start of the article.") { |o| f.text_area :meta_description, rows: 2, maxlength: 300, **o } %>
   </section>
   <aside>
     <div class="actions">
       <%= f.submit "Save" %>
       <button name="draft" value="1" class="secondary">Save as draft</button>
     </div>
+    <p class="muted" data-autosave-status role="status"></p>
     <% if article.persisted? %>
       <label class="check"><%= check_box_tag :minor_edit, "1" %> Minor edit, don't keep a revision</label>
     <% end %>
@@ -24,6 +29,6 @@
     </fieldset>
     <%= field(f, :filter, "Text format") { |o| f.select :filter, TextFilter.options, {}, o } %>
     <%= field(f, :comment_age, "Comments") { |o| f.select :comment_age, (comment_age_options.map(&:last).include?(article.comment_age) ? comment_age_options : comment_age_options + [ [ "Close after #{article.comment_age} days", article.comment_age ] ]), {}, o } %>
-    <%= field(f, :permalink, hint: "Leave blank to use the title.") { |o| f.text_field :permalink, **o } %>
+    <%= field(f, :permalink, hint: "Leave blank to use the title. If you change it later, the old address redirects here.") { |o| f.text_field :permalink, **o } %>
   </aside>
 <% end %>

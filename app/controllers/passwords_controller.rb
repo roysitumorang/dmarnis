@@ -9,7 +9,7 @@ class PasswordsController < ApplicationController
   # The answer is the same whether or not the address is known.
   def create
     if (user = site.users.enabled.find_by(email: params[:email].to_s.strip.downcase))
-      UserMailer.password_reset(user, site, base_url).deliver_later
+      UserMailer.password_reset(user, site, canonical_base_url).deliver_later
     end
     redirect_to account_login_path, notice: "If that address has an account, a reset link is on its way."
   end
@@ -33,11 +33,5 @@ class PasswordsController < ApplicationController
     return if @user&.enabled? && @user.member_of?(site)
 
     redirect_to new_account_password_path, alert: "That reset link is invalid or has expired."
-  end
-
-  # Unknown host names fall back to the first site, so a forged Host header must
-  # never end up in the emailed link.
-  def base_url
-    request.host == site.host ? request.base_url : "#{request.protocol}#{site.host}"
   end
 end

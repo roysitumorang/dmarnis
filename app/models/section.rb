@@ -3,7 +3,7 @@ class Section < ApplicationRecord
 
   belongs_to :site, touch: true
   has_many :assigned_sections, dependent: :delete_all
-  has_many :articles, through: :assigned_sections
+  has_many :articles, -> { kept }, through: :assigned_sections
 
   normalizes :path, with: ->(value) { value.strip.downcase.gsub(%r{\A/+|/+\z}, "") }
   normalizes :archive_path, with: ->(value) { value.strip.downcase }
@@ -28,7 +28,7 @@ class Section < ApplicationRecord
 
   def home? = path.blank?
   def blog? = !paged?
-  def to_segments = path.split("/")
+  def url_path(permalink = nil) = "/#{[ path.presence, permalink ].compact.join('/')}"
 
   # Pages follow their manual order; blog entries are newest first.
   def ordered_articles
@@ -36,7 +36,7 @@ class Section < ApplicationRecord
   end
 
   def comments
-    Comment.approved.where(article_id: assigned_sections.select(:article_id)).newest_first
+    Comment.approved.on_kept_articles.where(article_id: assigned_sections.select(:article_id)).newest_first
   end
 
   def reorder_articles!(ids)

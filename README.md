@@ -30,6 +30,9 @@ Run the tests with `bin/rails test`.
 - **Sites** are chosen by host name. An unknown host shows the first site.
 - **Themes** live in `storage/themes/site-ID`. After editing files there by hand, run `Site.find(ID).touch` to refresh cached pages.
 - **Pages** are cached in memory per process. Any content change moves a site to new cache keys, so nothing has to be expired.
+- **Trash** is emptied after 30 days, when someone opens the admin overview or by `bin/rails dmarnis:purge`.
+- **Search tags** (canonical link, description, Open Graph) are added to every theme's `<head>` unless the theme writes its own.
+- **Moved articles** get an automatic redirect from their old address.
 - **Ids** are UUID v7, made by PostgreSQL's `uuidv7()`. They sort by creation time.
 - **Permalink dates** are in UTC, so changing a site's time zone doesn't break links.
 

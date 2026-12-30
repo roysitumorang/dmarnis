@@ -1,4 +1,10 @@
 namespace :dmarnis do
+  desc "Delete articles trashed over 30 days ago and old unsaved copies (also happens when an admin opens the overview)"
+  task purge: :environment do
+    Article.purge_trash
+    Autosave.purge_expired
+  end
+
   desc "Create the first site and administrator (SITE_HOST, SITE_TITLE, ADMIN_LOGIN, ADMIN_EMAIL, ADMIN_PASSWORD)"
   task setup: :environment do
     abort "A site already exists. Add more under Admin > Sites." if Site.exists?

@@ -8,6 +8,11 @@ class Permalink
 
   Match = Data.define(:params, :suffix, :comment_id)
 
+  # The parts of an article an address is made of.
+  Address = Data.define(:id, :permalink, :published_at) do
+    def permalink_date = (published_at || Time.current).utc
+  end
+
   def initialize(style)
     @pieces = style.to_s.split("/", -1)
   end
