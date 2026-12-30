@@ -5,6 +5,12 @@ namespace :dmarnis do
     Autosave.purge_expired
   end
 
+  desc "Rebuild the stored HTML of every article, e.g. to give older pictures smaller sizes"
+  task rerender: :environment do
+    Article.find_each(&:rerender!)
+    Site.find_each(&:touch)
+  end
+
   desc "Create the first site and administrator (SITE_HOST, SITE_TITLE, ADMIN_LOGIN, ADMIN_EMAIL, ADMIN_PASSWORD)"
   task setup: :environment do
     abort "A site already exists. Add more under Admin > Sites." if Site.exists?

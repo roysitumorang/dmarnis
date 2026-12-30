@@ -93,6 +93,24 @@ class PublicTest < ActionDispatch::IntegrationTest
     assert_includes Nokogiri::XML(response.body).at_css("entry content").text, 'href="http://www.example.com/"'
   end
 
+  test "pictures are served in smaller sizes, and feeds keep them simple" do
+    data = Vips::Image.black(900, 600, bands: 3).write_to_buffer(".jpg")
+    asset = @site.assets.create!(file: { io: StringIO.new(data), filename: "a.jpg", content_type: "image/jpeg" })
+    source = Rails.application.routes.url_helpers.rails_storage_proxy_path(asset.file, only_path: true)
+    @article.update!(body: "![](#{source})")
+    get @path
+    get css_select("article img").first["srcset"].split.first
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+
+    get @path
+    assert_equal "http://www.example.com#{source}", css_select("meta[property='og:image']").first["content"]
+    get "/feed/atom.xml"
+    content = Nokogiri::XML(response.body).at_css("entry content").text
+    assert_includes content, %(src="http://www.example.com#{source}")
+    assert_no_match "srcset", content
+  end
+
   test "changes made while drafting stay out of the public history" do
     draft = create_article(@site, @ann, title: "Secret", body: "first thoughts", published_at: nil)
     draft.update!(body: "final", published_at: 1.minute.ago)
