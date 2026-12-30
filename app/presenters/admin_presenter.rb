@@ -60,7 +60,7 @@ class AdminPresenter
 
   def event(event)
     { id: event.id, mode: event.mode, title: event.title, actor: event.actor, article_id: event.article_id, created_at: event.created_at,
-      text: ActionController::Base.helpers.strip_tags(event.body.to_s).truncate(140) }
+      text: Nokogiri::HTML5.fragment(event.body.to_s).text.squish.truncate(140) }
   end
 
   def site(site) = site.slice(:id, :title, :subtitle, :host, :email, :timezone).merge(current: site == @site)

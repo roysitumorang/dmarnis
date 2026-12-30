@@ -15,7 +15,7 @@ class Section < ApplicationRecord
   validates :name, presence: true
   validates :path, uniqueness: { scope: :site_id, case_sensitive: false }
   validates :path, format: { with: PATH_FORMAT }, unless: :home?
-  validate { errors.add(:path, "can't start with #{path.split('/').first}") if RESERVED.include?(path.split("/").first) }
+  validate { errors.add(:path, "can't start with #{path.to_s.split('/').first}") if RESERVED.include?(path.to_s.split("/").first) }
   validates :archive_path, format: { with: /\A[\w\-]+\z/ }
   validates :articles_per_page, numericality: { only_integer: true, in: 1..100 }
   validate :home_stays_home, on: :update

@@ -176,6 +176,10 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     api_delete "/admin/sections/#{section.id}"
     assert_equal [ "Home" ], @site.reload.sections.map(&:name)
+    [ { paged: nil }, { path: nil }, { articles_per_page: nil }, { archive_path: nil } ].each do |missing|
+      api_post "/admin/sections", { section: { name: "Gaps", paged: true }.merge(missing) }
+      assert_includes [ 201, 422 ], response.status, missing.to_s
+    end
     %w[admin api/docs rails _app].each do |path|
       api_post "/admin/sections", { section: { name: "x", path: } }
       assert_response :unprocessable_content, path
