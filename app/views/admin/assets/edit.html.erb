@@ -1,0 +1,11 @@
+<% content_for :title, @asset.title %>
+<div class="heading"><h1><%= @asset.title %></h1>
+  <%= button_to "Delete", admin_asset_path(@asset), method: :delete, class: "link danger", data: { confirm: "Delete this file?" } if site_admin? || @asset.user == current_user %></div>
+<p class="asset-line"><%= asset_thumbnail @asset %></p>
+<%= form_with model: @asset, url: admin_asset_path(@asset), scope: :asset, class: "narrow" do |f| %>
+  <%= errors_for @asset %>
+  <%= field(f, :title) { |o| f.text_field :title, **o } %>
+  <%= field(f, :tag_list, "Tags") { |o| f.text_field :tag_list, **o } %>
+  <div class="field"><label for="asset_url">Address to use in articles</label><input id="asset_url" readonly value="<%= rails_storage_proxy_path(@asset.file, only_path: true) %>"></div>
+  <div class="actions"><%= f.submit "Save" %></div>
+<% end %>

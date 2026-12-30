@@ -1,0 +1,17 @@
+namespace :dmarnis do
+  desc "Create the first site and administrator (SITE_HOST, SITE_TITLE, ADMIN_LOGIN, ADMIN_EMAIL, ADMIN_PASSWORD)"
+  task setup: :environment do
+    abort "A site already exists. Add more under Admin > Sites." if Site.exists?
+
+    password = ENV["ADMIN_PASSWORD"].presence || SecureRandom.alphanumeric(16)
+    ActiveRecord::Base.transaction do
+      site = Site.create!(title: ENV.fetch("SITE_TITLE", "My site"), host: ENV.fetch("SITE_HOST", "localhost"))
+      user = User.create!(login: ENV.fetch("ADMIN_LOGIN", "admin"), email: ENV.fetch("ADMIN_EMAIL", "admin@example.com"), password:, admin: true)
+      article = site.articles.create!(user:, title: "Welcome to Dmarnis", published_at: Time.current, comment_age: site.comment_age,
+                                      body: "This is your first article. Log in at @/admin@ to edit or delete it, then start writing.")
+      article.sections << site.home_section
+      puts "Created #{site.title} at #{site.host}"
+      puts "Log in at /admin as #{user.login}#{" with password #{password}" if ENV['ADMIN_PASSWORD'].blank?}"
+    end
+  end
+end

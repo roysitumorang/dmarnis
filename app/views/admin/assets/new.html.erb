@@ -1,0 +1,8 @@
+<% content_for :title, "Upload files" %>
+<h1>Upload files</h1>
+<%= form_with url: admin_assets_path, multipart: true, class: "narrow" do |f| %>
+  <div class="field"><%= label_tag :files, "Files" %><%= file_field_tag "files[]", id: "files", multiple: true, required: true, include_hidden: false %><small>Up to 30 MB each.</small></div>
+  <div class="field"><%= f.label :title %><%= f.text_field :title %><small>Used when you upload a single file.</small></div>
+  <div class="field"><%= f.label :tag_list, "Tags" %><%= f.text_field :tag_list %></div>
+  <div class="actions"><%= f.submit "Upload" %></div>
+<% end %>

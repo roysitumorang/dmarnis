@@ -1,0 +1,17 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("DB_POOL") { ENV.fetch("RAILS_MAX_THREADS", 5) } %>
+  # PGHOST, PGPORT, PGUSER and PGPASSWORD are read by libpq when set.
+
+development:
+  <<: *default
+  database: dmarnis_development
+
+test:
+  <<: *default
+  database: dmarnis_test
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>

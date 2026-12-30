@@ -1,0 +1,8 @@
+<% content_for :title, "Log in" %>
+<h1>Log in</h1>
+<%= form_with url: account_login_path do |f| %>
+  <div class="field"><%= f.label :login %><%= f.text_field :login, value: params[:login], autocomplete: "username", autocapitalize: "none", required: true, autofocus: true %></div>
+  <div class="field"><%= f.label :password %><%= f.password_field :password, autocomplete: "current-password", required: true %></div>
+  <label class="check"><%= check_box_tag :remember_me, "1" %> Keep me logged in for two weeks</label>
+  <div class="actions"><%= f.submit "Log in" %> <%= link_to "Forgot your password?", new_account_password_path %></div>
+<% end %>

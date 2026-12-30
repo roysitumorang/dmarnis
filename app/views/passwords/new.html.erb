@@ -1,0 +1,6 @@
+<% content_for :title, "Reset your password" %>
+<h1>Reset your password</h1>
+<%= form_with url: account_password_path do |f| %>
+  <div class="field"><%= f.label :email, "Email address" %><%= f.email_field :email, autocomplete: "email", required: true, autofocus: true %></div>
+  <div class="actions"><%= f.submit "Email me a link" %> <%= link_to "Back to log in", account_login_path %></div>
+<% end %>

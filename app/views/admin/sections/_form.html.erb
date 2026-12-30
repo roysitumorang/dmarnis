@@ -1,0 +1,15 @@
+<%= form_with model: section, url: (section.persisted? ? admin_section_path(section) : admin_sections_path), scope: :section, class: "narrow" do |f| %>
+  <%= errors_for section %>
+  <%= field(f, :name) { |o| f.text_field :name, required: true, **o } %>
+  <% unless section.persisted? && section.path_was.blank? %>
+    <%= field(f, :path, hint: "Such as about or docs/install. Leave blank to use the name.") { |o| f.text_field :path, **o } %>
+  <% end %>
+  <%= field(f, :paged, "Type") { |o| f.select :paged, [ [ "Blog", false ], [ "Pages", true ] ], {}, o } %>
+  <%= field(f, :articles_per_page) { |o| f.number_field :articles_per_page, in: 1..100, **o } %>
+  <% theme = site.theme %>
+  <%= field(f, :template) { |o| f.select :template, template_options(theme.templates, "Default"), {}, o } %>
+  <%= field(f, :layout) { |o| f.select :layout, template_options(theme.layouts, "Default"), {}, o } %>
+  <%= field(f, :archive_template) { |o| f.select :archive_template, template_options(theme.templates, "Default"), {}, o } %>
+  <%= field(f, :archive_path) { |o| f.text_field :archive_path, **o } %>
+  <div class="actions"><%= f.submit section.persisted? ? "Save" : "Create section" %></div>
+<% end %>

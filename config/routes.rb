@@ -1,58 +1,66 @@
-Dmarnis::Application.routes.draw do
-  # The priority is based upon order of creation:
-  # first created -> highest priority.
+Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
 
-  # Sample of regular route:
-  #   match 'products/:id' => 'catalog#view'
-  # Keep in mind you can assign values other than :controller and :action
+  scope "account", controller: "accounts", as: "account" do
+    get "login", action: :new
+    post "login", action: :create
+    delete "logout", action: :destroy
+    resource :password, only: %i[new create edit update], controller: "passwords"
+  end
 
-  # Sample of named route:
-  #   match 'products/:id/purchase' => 'catalog#purchase', :as => :purchase
-  # This route can be invoked with purchase_url(:id => product.id)
+  namespace :admin do
+    root "overview#index"
+    get "overview.xml", to: "overview#feed", as: :overview_feed, format: false, defaults: { format: "xml" }
+    resources :events, only: :destroy
 
-  # Sample resource route (maps HTTP verbs to controller actions automatically):
-  #   resources :products
+    resources :articles do
+      member { get :preview }
+      resources :comments, only: %i[index create edit update]
+      resource :asset_assignments, only: %i[create update destroy]
+    end
+    resources :comments, only: %i[index destroy] do
+      member do
+        post :approve
+        post :unapprove
+      end
+      collection { delete :purge }
+    end
+    resources :sections, except: %i[new show] do
+      collection { post :order }
+      member { post :order_articles }
+    end
+    resources :assets, except: :show
+    resources :users, except: :show do
+      member do
+        post :enable
+        post :toggle_admin
+      end
+    end
+    resources :sites, except: :show
+    resources :redirects, only: %i[index create destroy]
+    resource :settings, only: %i[edit update]
 
-  # Sample resource route with options:
-  #   resources :products do
-  #     member do
-  #       get 'short'
-  #       post 'toggle'
-  #     end
-  #
-  #     collection do
-  #       get 'sold'
-  #     end
-  #   end
+    resources :themes, only: %i[index create destroy], constraints: { id: /[^\/]+/ } do
+      member do
+        get :export
+        get :preview
+        post :activate
+      end
+      resources :files, only: %i[index create edit update destroy], controller: "theme_files", constraints: { theme_id: /[^\/]+/, id: /[^\/]+/ }, format: false
+    end
+  end
 
-  # Sample resource route with sub-resources:
-  #   resources :products do
-  #     resources :comments, :sales
-  #     resource :seller
-  #   end
+  # Theme files keep the short URLs templates expect.
+  get ":directory/:filename", to: "theme_files#show", format: false, as: :theme_file,
+      constraints: { directory: /stylesheets|javascripts|images/, filename: /[^\/]+/ }
 
-  # Sample resource route with more complex sub-resources
-  #   resources :products do
-  #     resources :comments
-  #     resources :sales do
-  #       get 'recent', :on => :collection
-  #     end
-  #   end
+  get "feed/*path", to: "feeds#show", format: false, as: :feed
 
-  # Sample resource route within a namespace:
-  #   namespace :admin do
-  #     # Directs /admin/products/* to Admin::ProductsController
-  #     # (app/controllers/admin/products_controller.rb)
-  #     resources :products
-  #   end
-
-  # You can have the root of your site routed with "root"
-  # just remember to delete public/index.html.
-  # root :to => 'welcome#index'
-
-  # See how all your routes lay out with "rake routes"
-
-  # This is a legacy wild controller route that's not recommended for RESTful applications.
-  # Note: This route will make all actions in every controller accessible via GET requests.
-  # match ':controller(/:action(/:id(.:format)))'
+  # Everything else belongs to the site's sections and articles. Active Storage
+  # adds its /rails routes after these, so they have to be let through.
+  constraints(->(request) { !request.path.start_with?("/rails/") }) do
+    get "*path", to: "public#show", format: false, as: :dispatch
+    post "*path", to: "comments#create", format: false
+  end
+  root "public#show"
 end

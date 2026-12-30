@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title><%= [ content_for(:title), site.title ].compact.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag "admin" %>
+  </head>
+  <body class="simple">
+    <main class="card">
+      <p class="brand"><%= link_to site.title, root_path %></p>
+      <%= flash_messages %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

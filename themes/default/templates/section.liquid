@@ -1,0 +1,2 @@
+{% if section.is_home == false %}<h1>{{ section.name | escape }}</h1>{% endif %}
+{% for article in articles %}{% include 'summary' %}{% else %}<p>Nothing has been published here yet.</p>{% endfor %}

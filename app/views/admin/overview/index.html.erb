@@ -1,0 +1,33 @@
+<% content_for :title, "Overview" %>
+<div class="heading"><h1>Overview</h1><%= link_to "New article", new_admin_article_path, class: "button" %></div>
+<div class="columns">
+  <section>
+    <% if @events.empty? %><p class="empty">Nothing has happened yet. Write your first article to get started.</p><% end %>
+    <% @events.each do |day, events| %>
+      <h2><%= day %></h2>
+      <ul class="list">
+        <% events.each do |event| %>
+          <li>
+            <div>
+              <%= link_to event_summary(event), edit_admin_article_path(event.article) %>
+              <p class="muted"><%= truncate(strip_tags(event.body.to_s), length: 140) %></p>
+            </div>
+            <span class="row-actions"><%= when_text event.created_at %>
+              <%= button_to "Dismiss", admin_event_path(event), method: :delete, class: "link" %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+  <aside>
+    <h2>Waiting for you</h2>
+    <p><%= link_to pluralize(@waiting, "comment"), admin_comments_path %> to review</p>
+    <h2>Drafts</h2>
+    <% if @drafts.any? %>
+      <ul><% @drafts.each do |article| %><li><%= link_to article.title, edit_admin_article_path(article) %></li><% end %></ul>
+    <% else %><p class="muted">No drafts.</p><% end %>
+    <h2>People</h2>
+    <p><%= @users.map(&:login).to_sentence %></p>
+    <p><%= link_to "Activity feed", admin_overview_feed_path %></p>
+  </aside>
+</div>

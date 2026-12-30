@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang }}">
+{% head %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if article and mode != 'section' %}{{ article.title | escape }} · {% elsif section and section.is_home == false %}{{ section.name | escape }} · {% endif %}{{ site.title | escape }}</title>
+  {{ head.feed }}
+  {{ 'main' | stylesheet }}
+{% endhead %}
+<body>
+  <header class="masthead">
+    <a class="name" href="/">{{ site.title | escape }}</a>
+    {% if site.subtitle != blank %}<p>{{ site.subtitle | escape }}</p>{% endif %}
+    <nav aria-label="Sections">
+      {% for s in site.sections %}{{ s | link_to_section }} {% endfor %}
+    </nav>
+  </header>
+  <main>
+    {{ content_for_layout }}
+  </main>
+  <footer>
+    <form action="/{{ site.search_path }}" role="search">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ search_string }}">
+      <button>Search</button>
+    </form>
+    {% if site.tags != empty %}<p>{% for tag in site.tags %}{{ tag | link_to_tag }} {% endfor %}</p>{% endif %}
+    {% if site.home_section.months != empty %}<p>{% for month in site.home_section.months limit: 12 %}{{ site.home_section | link_to_month: month }} {% endfor %}</p>{% endif %}
+  </footer>
+</body>
+</html>
