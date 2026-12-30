@@ -111,6 +111,14 @@ class PublicTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "article addresses can use the id" do
+    @site.update!(permalink_style: "articles/:id")
+    get "/articles/#{@article.id}"
+    assert_response :success
+    get "/articles/1"
+    assert_response :not_found
+  end
+
   test "redirects" do
     @site.redirects.create!(source: "old", target: "https://elsewhere.example/x")
     get "/old"
