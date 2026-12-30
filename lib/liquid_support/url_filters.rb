@@ -45,6 +45,9 @@ module LiquidSupport
     def javascript(name) = html.content_tag(:script, "", src: javascript_url(with_extension(name, ".js")))
     def img_tag(name, alt = nil) = html.tag(:img, src: asset_url(name), alt: alt || File.basename(name.to_s, ".*").humanize)
 
+    # {{ asset | asset_image: 'A red door' }} loads the right size for each screen.
+    def asset_image(asset, alt = nil) = ResponsiveImages.tag(asset.record.file.blob, alt: alt || asset.title)
+
     def gravatar(comment, size = 80, default = nil)
       email = CGI.unescapeHTML(comment.author_email).strip.downcase
       return "" if email.empty?

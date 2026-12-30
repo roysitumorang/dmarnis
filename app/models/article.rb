@@ -32,6 +32,7 @@ class Article < ApplicationRecord
   before_save :bump_version, if: :revision_needed?
   after_save :record_revision, if: :saved_change_to_version?
   after_save :keep_old_addresses
+  after_commit :prepare_images, on: %i[create update]
 
   scope :kept, -> { where(deleted_at: nil) }
   scope :trashed, -> { where.not(deleted_at: nil) }
@@ -65,6 +66,13 @@ class Article < ApplicationRecord
 
   # Permalink dates are in UTC, so changing a site's time zone never breaks links.
   def permalink_date = (published_at || Time.current).utc
+
+  # Refreshes stored HTML after the way it is produced has changed.
+  def rerender!
+    build_html
+    update_columns(body_html:, excerpt_html:)
+    prepare_images(force: true)
+  end
 
   def trash!
     transaction do
@@ -124,8 +132,18 @@ class Article < ApplicationRecord
   def render_html
     return unless new_record? || filter_changed? || body_changed? || excerpt_changed?
 
-    self.body_html = TextFilter.render(body, filter)
-    self.excerpt_html = TextFilter.render(excerpt, filter)
+    build_html
+  end
+
+  def build_html
+    self.body_html = ResponsiveImages.process(TextFilter.render(body, filter))
+    self.excerpt_html = ResponsiveImages.process(TextFilter.render(excerpt, filter))
+  end
+
+  def prepare_images(force: false)
+    return unless force || saved_change_to_body_html? || saved_change_to_excerpt_html?
+
+    (ResponsiveImages.blobs_in(body_html) | ResponsiveImages.blobs_in(excerpt_html)).each { |blob| PrepareImagesJob.perform_later(blob) }
   end
 
   def revision_needed? = new_record? || (!skip_revision && VERSIONED.intersect?(changed))

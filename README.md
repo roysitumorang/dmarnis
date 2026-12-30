@@ -32,6 +32,7 @@ Run the tests with `bin/rails test`.
 - **Pages** are cached in memory per process. Any content change moves a site to new cache keys, so nothing has to be expired.
 - **Trash** is emptied after 30 days, when someone opens the admin overview or by `bin/rails dmarnis:purge`.
 - **Search tags** (canonical link, description, Open Graph) are added to every theme's `<head>` unless the theme writes its own.
+- **Pictures** uploaded under Assets get WebP copies in up to four widths when an article using them is saved. Run `bin/rails dmarnis:rerender` once for older articles.
 - **Moved articles** get an automatic redirect from their old address.
 - **Ids** are UUID v7, made by PostgreSQL's `uuidv7()`. They sort by creation time.
 - **Permalink dates** are in UTC, so changing a site's time zone doesn't break links.
