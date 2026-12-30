@@ -36,6 +36,7 @@ class Asset < ApplicationRecord
 
   delegate :content_type, :byte_size, to: :file
 
+  def url = Rails.application.routes.url_helpers.rails_storage_proxy_path(file, only_path: true)
   def filename = file.filename.to_s
   def title = super.presence || filename
   def kind = KINDS.find { |_, patterns| patterns.any? { |p| File.fnmatch(p.tr("%", "*"), content_type.to_s) } }&.first || "other"
@@ -48,8 +49,6 @@ class Asset < ApplicationRecord
   def thumbnail(size = :thumb)
     file.variant(resize_to_limit: THUMBNAILS.fetch(size)) if file.variable?
   end
-
-  def to_liquid = AssetDrop.new(self)
 
   private
 

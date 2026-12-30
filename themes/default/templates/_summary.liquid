@@ -1,6 +1,0 @@
-<article class="summary">
-  <h2>{{ article | link_to_article }}</h2>
-  <p class="meta">{{ article.published_at | format_date: 'mdy' }} by {{ article.author.login }}{% if article.comments_count > 0 %} · {{ article | link_to_comments }}{% endif %}</p>
-  {{ article.content }}
-  {% if article.excerpt %}<p><a href="{{ article.url }}">Read the rest</a></p>{% endif %}
-</article>

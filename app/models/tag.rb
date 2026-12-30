@@ -26,5 +26,4 @@ class Tag < ApplicationRecord
 
   def to_s = name
   def to_param = name
-  def to_liquid = name
 end

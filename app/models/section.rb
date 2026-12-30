@@ -1,4 +1,6 @@
 class Section < ApplicationRecord
+  # First parts of addresses that mean something else.
+  RESERVED = %w[admin account api rails feed up _app].freeze
   PATH_FORMAT = %r{\A[\w\-]+(/[\w\-]+)*\z}
 
   belongs_to :site, touch: true
@@ -7,14 +9,13 @@ class Section < ApplicationRecord
 
   normalizes :path, with: ->(value) { value.strip.downcase.gsub(%r{\A/+|/+\z}, "") }
   normalizes :archive_path, with: ->(value) { value.strip.downcase }
-  normalizes :layout, :template, :archive_template, with: ->(value) { value.presence }
 
   before_validation :assign_defaults, on: :create
 
   validates :name, presence: true
   validates :path, uniqueness: { scope: :site_id, case_sensitive: false }
   validates :path, format: { with: PATH_FORMAT }, unless: :home?
-  validates :path, exclusion: { in: %w[admin feed account up rails] }
+  validate { errors.add(:path, "can't start with #{path.to_s.split('/').first}") if RESERVED.include?(path.to_s.split("/").first) }
   validates :archive_path, format: { with: /\A[\w\-]+\z/ }
   validates :articles_per_page, numericality: { only_integer: true, in: 1..100 }
   validate :home_stays_home, on: :update
@@ -45,8 +46,6 @@ class Section < ApplicationRecord
       site.touch
     end
   end
-
-  def to_liquid(current: false) = SectionDrop.new(self, current:)
 
   private
 

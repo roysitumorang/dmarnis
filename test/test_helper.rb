@@ -24,19 +24,28 @@ module TestData
   def create_comment(article, **attributes)
     article.comments.create!({ author: "Visitor", body: "Nice", author_ip: "127.0.0.1", approved: true }.merge(attributes))
   end
-
-  def log_in(user, password: PASSWORD)
-    post account_login_path, params: { login: user.login, password: }
-  end
 end
 
 class ActiveSupport::TestCase
   include TestData
   parallelize(workers: 1)
 
-  setup do
-    # Ids can repeat between runs, so start every test without old theme files.
-    FileUtils.rm_rf(Rails.configuration.x.themes_root)
-    Rails.cache.clear
+  setup { Rails.cache.clear }
+end
+
+class ActionDispatch::IntegrationTest
+  CLIENT = { "X-Dmarnis-Client" => "1" }.freeze
+
+  # Requests the way dmarnis-client sends them.
+  %i[get post put patch delete].each do |verb|
+    define_method(:"api_#{verb}") do |path, body = nil|
+      options = { headers: CLIENT }
+      body.is_a?(Hash) && verb != :get ? options.merge!(params: body, as: :json) : options[:params] = body
+      public_send(verb, "/api/v1#{path}", **options)
+    end
   end
+
+  def json = response.parsed_body
+
+  def log_in(user, password: PASSWORD) = api_post("/session", { login: user.login, password: })
 end

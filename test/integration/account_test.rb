@@ -8,58 +8,70 @@ class AccountTest < ActionDispatch::IntegrationTest
     @ann = create_user("ann", site: @site)
   end
 
-  test "logging in returns to the page that asked for it" do
-    get admin_articles_path
-    assert_redirected_to account_login_path
+  test "logging in and out" do
+    api_get "/session"
+    assert_response :unauthorized
     log_in @ann
-    assert_redirected_to admin_articles_path
-    get admin_articles_path
-    assert_response :success
-    delete account_logout_path
-    get admin_articles_path
-    assert_redirected_to account_login_path
+    assert_response :created
+    assert_match(/httponly/i, response.headers["Set-Cookie"].to_s)
+    api_get "/session"
+    assert_equal [ "ann", false, false ], [ json["user"]["login"], json["site_admin"], json["global_admin"] ]
+    api_delete "/session"
+    api_get "/admin/articles"
+    assert_response :unauthorized
+  end
+
+  test "changes need the client header, so other websites can't make them" do
+    log_in @ann
+    article = create_article(@site, @ann)
+    delete "/api/v1/admin/articles/#{article.id}"
+    assert_response :forbidden
+    post "/api/v1/session", params: { login: "ann", password: TestData::PASSWORD }
+    assert_response :forbidden
+    assert_not article.reload.trashed?
+    assert_nil response.headers["Access-Control-Allow-Origin"]
   end
 
   test "wrong passwords, disabled users and members of other sites can't log in" do
     log_in @ann, password: "wrong"
     assert_response :unprocessable_content
-    outsider = create_user("out", site: create_site(host: "other.example"))
-    log_in outsider
+    log_in create_user("out", site: create_site(host: "other.example"))
+    assert_response :unprocessable_content
+    api_post "/session", { login: { "a" => 1 }, password: [ 1 ] }
     assert_response :unprocessable_content
     @ann.disable!
     log_in @ann
     assert_response :unprocessable_content
   end
 
-  test "disabling a user or removing them ends their session" do
+  test "losing membership ends access" do
     log_in @ann
     @ann.memberships.destroy_all
-    get admin_root_path
-    assert_redirected_to account_login_path
+    api_get "/admin/overview"
+    assert_response :unauthorized
   end
 
   test "resetting a password" do
     @ann.sessions.create!
-    perform_enqueued_jobs { post account_password_path, params: { email: " ANN@example.com " } }
-    url = ActionMailer::Base.deliveries.last.body.to_s[%r{http://www\.example\.com\S+}]
-    get url
-    assert_response :success
-    token = Rack::Utils.parse_query(URI(url).query)["token"]
-    patch account_password_path, params: { token:, password: "a brand new one", password_confirmation: "a brand new one" }
-    assert_redirected_to account_login_path
+    perform_enqueued_jobs { api_post "/password", { email: " ANN@example.com " } }
+    url = URI(ActionMailer::Base.deliveries.last.body.to_s[%r{http://www\.example\.com\S+}])
+    assert_equal "/account/password", url.path
+    change = { token: Rack::Utils.parse_query(url.query)["token"], password: "a brand new one", password_confirmation: "a brand new one" }
+    api_patch "/password", change
+    assert_response :no_content
     assert_equal 0, @ann.sessions.count
     log_in @ann, password: "a brand new one"
-    assert_redirected_to admin_root_path
-    get edit_account_password_path(token:)
-    assert_redirected_to new_account_password_path
+    assert_response :created
+    api_patch "/password", change
+    assert_response :not_found
   end
 
   test "the reset link ignores a forged host, and unknown addresses get the same answer" do
     host! "evil.example"
-    perform_enqueued_jobs { post account_password_path, params: { email: @ann.email } }
+    perform_enqueued_jobs { api_post "/password", { email: @ann.email } }
+    assert_response :accepted
     assert_no_match "evil.example", ActionMailer::Base.deliveries.last.body.to_s
-    answer = flash[:notice]
-    assert_no_enqueued_emails { post account_password_path, params: { email: "who@example.com" } }
-    assert_equal answer, flash[:notice]
+    assert_no_enqueued_emails { api_post "/password", { email: "who@example.com" } }
+    assert_response :accepted
   end
 end

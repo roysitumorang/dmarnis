@@ -43,5 +43,4 @@ Rails.application.configure do
   config.active_storage.service = :test
   config.active_job.queue_adapter = :test
   config.action_mailer.delivery_method = :test
-  config.x.themes_root = Rails.root.join("tmp/themes-test").to_s
 end

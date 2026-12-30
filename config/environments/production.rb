@@ -67,7 +67,7 @@ Rails.application.configure do
 
   config.active_storage.service = :local
 
-  # Rendered public pages are kept in memory; see PublicController.
+  # Rendered public pages are kept in memory; see Api::V1::PagesController.
   config.cache_store = :memory_store, { size: ENV.fetch("PAGE_CACHE_MB", 32).to_i.megabytes }
 
   # Set DISABLE_SSL=1 only when no TLS proxy sits in front of the app.

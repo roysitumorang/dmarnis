@@ -53,6 +53,4 @@ class User < ApplicationRecord
   end
 
   def enable! = update!(deleted_at: nil)
-
-  def to_liquid = UserDrop.new(self)
 end

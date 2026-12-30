@@ -1,8 +1,0 @@
-<% content_for :title, "Choose a new password" %>
-<h1>Choose a new password</h1>
-<%= form_with url: account_password_path, method: :patch do |f| %>
-  <%= hidden_field_tag :token, params[:token] %>
-  <div class="field"><%= f.label :password, "New password" %><%= f.password_field :password, autocomplete: "new-password", minlength: 8, required: true %><small>At least 8 characters.</small></div>
-  <div class="field"><%= f.label :password_confirmation, "Type it again" %><%= f.password_field :password_confirmation, autocomplete: "new-password", required: true %></div>
-  <div class="actions"><%= f.submit "Change password" %></div>
-<% end %>

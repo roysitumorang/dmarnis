@@ -23,15 +23,6 @@ class ResponsiveImages
       end
     end
 
-    # A complete tag for templates and previews.
-    def tag(blob, alt: "")
-      image = Nokogiri::HTML5.fragment("<img>").at_css("img")
-      image["src"] = path(blob)
-      image["alt"] = alt
-      describe(image, blob, lazy: true) if resizable?(blob)
-      image.to_html
-    end
-
     def blobs_in(html) = html.to_s.scan(TAG).filter_map { |tag| blob_for(Nokogiri::HTML5.fragment(tag).at_css("img")) }.uniq
     def variants(blob) = widths(blob).to_h { |width| [ width, variant(blob, width) ] }
 

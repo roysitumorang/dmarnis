@@ -39,8 +39,6 @@ class Comment < ApplicationRecord
   def approve! = update!(approved: true)
   def unapprove! = transaction { event&.delete; update!(approved: false) }
 
-  def to_liquid = CommentDrop.new(self)
-
   private
 
   def inherit_from_article

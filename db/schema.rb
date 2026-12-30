@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -189,10 +189,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000003) do
     t.string "path", default: "", null: false
     t.boolean "paged", default: false, null: false
     t.integer "articles_per_page", default: 15, null: false
-    t.string "layout"
-    t.string "template"
     t.string "archive_path", default: "archives", null: false
-    t.string "archive_template"
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -222,8 +219,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000003) do
     t.string "permalink_style", default: ":year/:month/:day/:permalink", null: false
     t.string "search_path", default: "search", null: false
     t.string "tag_path", default: "tags", null: false
-    t.string "tag_layout"
-    t.string "current_theme", default: "default", null: false
     t.string "akismet_key"
     t.string "akismet_url"
     t.datetime "created_at", null: false
