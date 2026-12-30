@@ -57,6 +57,13 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_root_path
   end
 
+  test "malformed ids are not found" do
+    log_in @root
+    [ "/admin/articles/1/edit", "/admin/sections/abc/edit", "/admin/sites/0/edit" ].each { |path| get path; assert_response :not_found, path }
+    get admin_articles_path(section: "1")
+    assert_response :success
+  end
+
   test "another site's records are out of reach" do
     other = create_site(host: "other.example")
     foreign = create_article(other, @root, title: "Foreign")

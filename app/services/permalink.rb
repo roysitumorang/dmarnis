@@ -1,9 +1,10 @@
 # Builds and recognises article URLs from a site's permalink style,
 # e.g. ":year/:month/:day/:permalink".
 class Permalink
-  VARIABLES = { "year" => '\d{4}', "month" => '\d{1,2}', "day" => '\d{1,2}', "permalink" => '[\w\-]+', "id" => '\d+' }.freeze
+  UUID = '\h{8}-\h{4}-\h{4}-\h{4}-\h{12}'
+  VARIABLES = { "year" => '\d{4}', "month" => '\d{1,2}', "day" => '\d{1,2}', "permalink" => '[\w\-]+', "id" => UUID }.freeze
   VARIABLE = /\A:([a-z]+)\z/
-  SUFFIX = '(?:/(?<suffix>comments\.xml|changes\.xml|comments(?:/(?<comment_id>\d+))?))?'
+  SUFFIX = "(?:/(?<suffix>comments\\.xml|changes\\.xml|comments(?:/(?<comment_id>#{UUID}))?))?"
 
   Match = Data.define(:params, :suffix, :comment_id)
 

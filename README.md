@@ -4,7 +4,7 @@ A multi-site publishing system: a rewrite of [Mephisto](https://github.com/mephi
 
 ## Run it
 
-Needs Ruby 3.3 or newer (`.ruby-version` pins 4.0.10), PostgreSQL 14 or newer, and libvips for thumbnails.
+Needs Ruby 3.3 or newer (`.ruby-version` pins 4.1.0), PostgreSQL 18 or newer, and libvips for thumbnails.
 
 ```sh
 bundle install
@@ -30,6 +30,7 @@ Run the tests with `bin/rails test`.
 - **Sites** are chosen by host name. An unknown host shows the first site.
 - **Themes** live in `storage/themes/site-ID`. After editing files there by hand, run `Site.find(ID).touch` to refresh cached pages.
 - **Pages** are cached in memory per process. Any content change moves a site to new cache keys, so nothing has to be expired.
+- **Ids** are UUID v7, made by PostgreSQL's `uuidv7()`. They sort by creation time.
 - **Permalink dates** are in UTC, so changing a site's time zone doesn't break links.
 
 ## Production settings

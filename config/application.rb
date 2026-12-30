@@ -23,5 +23,6 @@ module Dmarnis
 
     config.active_storage.variant_processor = :vips
     config.generators.system_tests = nil
+    config.generators { |generators| generators.orm :active_record, primary_key_type: :uuid }
   end
 end

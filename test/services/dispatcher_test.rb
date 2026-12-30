@@ -2,6 +2,7 @@ require "test_helper"
 
 class DispatcherTest < ActiveSupport::TestCase
   PARAMS = { year: "2006", month: "9", day: "1", permalink: "foo" }.freeze
+  COMMENT_ID = "01941f29-7c00-7000-8000-000000000005"
 
   setup do
     @site = create_site
@@ -38,7 +39,7 @@ class DispatcherTest < ActiveSupport::TestCase
   test "articles, comments and their feeds" do
     assert_dispatch :single, nil, "2006/9/1/foo", PARAMS
     assert_dispatch :comments, nil, "2006/9/1/foo/comments", PARAMS
-    assert_dispatch :comment, nil, "2006/9/1/foo/comments/5", PARAMS, "5"
+    assert_dispatch :comment, nil, "2006/9/1/foo/comments/#{COMMENT_ID}", PARAMS, COMMENT_ID
     assert_dispatch :comments_feed, nil, "2006/9/1/foo/comments.xml", PARAMS
     assert_dispatch :changes_feed, nil, "2006/9/1/foo/changes.xml", PARAMS
   end
