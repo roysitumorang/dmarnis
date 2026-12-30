@@ -12,8 +12,10 @@ class Api::V1::Admin::ArticlesController < Api::V1::Admin::BaseController
       when "title" then scope.where("articles.title ILIKE ?", "%#{Article.sanitize_sql_like(query)}%")
       else query.present? ? scope.search(query) : scope
       end
-    ordered = scope.order(Arel.sql("articles.published_at DESC NULLS FIRST, articles.id DESC"))
-    render json: present.page(paginate(ordered)) { |article| present.article_row(article) }
+    ordered = params[:sort] == "views" ? scope.most_viewed_first : scope.order(Arel.sql("articles.published_at DESC NULLS FIRST, articles.id DESC"))
+    articles = paginate(ordered)
+    views = ArticleView.where(article_id: articles.map(&:id)).totals
+    render json: present.page(articles) { |article| present.article_row(article, views: views.fetch(article.id, 0)) }
   end
 
   def show = render(json: present.article(@article))

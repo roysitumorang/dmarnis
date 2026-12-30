@@ -195,6 +195,19 @@ CREATE TABLE public.article_versions (
 
 
 --
+-- Name: article_views; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.article_views (
+    id uuid DEFAULT uuidv7() NOT NULL,
+    article_id uuid NOT NULL,
+    viewed_on date NOT NULL,
+    views integer DEFAULT 0 NOT NULL,
+    CONSTRAINT article_views_views_check CHECK ((views >= 0))
+);
+
+
+--
 -- Name: articles; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -290,7 +303,7 @@ CREATE TABLE public.audit_logs (
     old_values jsonb,
     new_values jsonb,
     created_at timestamp(6) with time zone DEFAULT clock_timestamp() NOT NULL,
-    CONSTRAINT audit_logs_action_check CHECK (((action)::text = ANY ((ARRAY['create'::character varying, 'update'::character varying, 'trash'::character varying, 'restore'::character varying, 'delete'::character varying])::text[])))
+    CONSTRAINT audit_logs_action_check CHECK (((action)::text = ANY (ARRAY[('create'::character varying)::text, ('update'::character varying)::text, ('trash'::character varying)::text, ('restore'::character varying)::text, ('delete'::character varying)::text])))
 );
 
 
@@ -753,6 +766,14 @@ ALTER TABLE ONLY public.article_versions
 
 
 --
+-- Name: article_views article_views_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.article_views
+    ADD CONSTRAINT article_views_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: articles articles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1032,6 +1053,13 @@ CREATE UNIQUE INDEX index_article_versions_on_article_id_and_version ON public.a
 --
 
 CREATE INDEX index_article_versions_on_updater_id ON public.article_versions USING btree (updater_id);
+
+
+--
+-- Name: index_article_views_on_article_id_and_viewed_on; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_article_views_on_article_id_and_viewed_on ON public.article_views USING btree (article_id, viewed_on);
 
 
 --
@@ -2209,6 +2237,14 @@ ALTER TABLE ONLY public.assigned_sections
 
 
 --
+-- Name: article_views fk_rails_ec8d603a48; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.article_views
+    ADD CONSTRAINT fk_rails_ec8d603a48 FOREIGN KEY (article_id) REFERENCES public.articles(id) ON DELETE CASCADE;
+
+
+--
 -- Name: taggings fk_rails_eedbdc4f30; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2271,6 +2307,7 @@ ALTER TABLE ONLY public.sites
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261231000008'),
 ('20261231000007'),
 ('20261231000006'),
 ('20261231000005'),
