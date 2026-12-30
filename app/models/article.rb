@@ -1,0 +1,119 @@
+class Article < ApplicationRecord
+  include Taggable
+
+  VERSION_LIMIT = 5
+  VERSIONED = %w[title excerpt body].freeze
+
+  class CommentNotAllowed < StandardError; end
+
+  belongs_to :site, touch: true
+  belongs_to :user
+  belongs_to :updater, class_name: "User", optional: true
+
+  has_many :assigned_sections, dependent: :delete_all
+  has_many :sections, -> { order(:name) }, through: :assigned_sections
+  has_many :assigned_assets, -> { order(:position) }, dependent: :delete_all
+  has_many :assets, through: :assigned_assets
+  has_many :comments, dependent: :delete_all
+  has_many :events, dependent: :delete_all
+  has_many :versions, -> { order(version: :desc) }, class_name: "ArticleVersion", dependent: :delete_all
+
+  # Set to save an edit without recording a new revision.
+  attr_accessor :skip_revision
+
+  before_validation :assign_permalink
+  validates :title, presence: true
+  validates :permalink, format: { with: /\A[\w\-]+\z/ }, uniqueness: { scope: :site_id }
+  validates :filter, inclusion: { in: ->(_) { TextFilter.keys } }
+  validates :comment_age, numericality: { only_integer: true, greater_than_or_equal_to: -1 }
+
+  before_save :render_html
+  before_save :bump_version, if: :revision_needed?
+  after_save :record_revision, if: :saved_change_to_version?
+
+  scope :published, -> { where(published_at: ..Time.current) }
+  scope :drafts, -> { where(published_at: nil) }
+  scope :newest_first, -> { order(published_at: :desc, id: :desc) }
+  scope :in_month, ->(year, month) {
+    from = Time.utc(year, month)
+    where(published_at: from...from.next_month)
+  }
+  scope :search, ->(query) {
+    where("articles.search_vector @@ websearch_to_tsquery('simple', :query) OR articles.title ILIKE :like",
+          query: query.to_s, like: "%#{sanitize_sql_like(query.to_s)}%")
+  }
+
+  def published? = persisted? && published_at.present? && published_at <= Time.current
+  def status = published? ? :published : (published_at ? :scheduled : :draft)
+
+  def accept_comments?
+    published? && comment_age > -1 && (comment_age.zero? || comments_expire_at.future?)
+  end
+
+  def comments_expire_at = (published_at || Time.current) + comment_age.days
+
+  # Permalink dates are in UTC, so changing a site's time zone never breaks links.
+  def permalink_date = (published_at || Time.current).utc
+
+  def next(section = nil) = neighbour(section, 1)
+  def previous(section = nil) = neighbour(section, -1)
+
+  def podcast
+    assets.with_attached_file.find_by(assigned_assets: { label: "podcast" })
+  end
+
+  def refresh_comments_count!
+    self.class.where(id:).update_all(<<~SQL.squish)
+      comments_count = (SELECT count(*) FROM comments WHERE comments.article_id = articles.id AND comments.approved)
+    SQL
+  end
+
+  def to_liquid(mode: :list, page: false) = ArticleDrop.new(self, mode:, page:)
+
+  private
+
+  def assign_permalink
+    return if permalink.present? || title.blank?
+
+    base = title.parameterize.presence || "article"
+    taken = self.class.where(site_id:).where("permalink LIKE ?", "#{self.class.sanitize_sql_like(base)}%").pluck(:permalink).to_set
+    candidate = base
+    number = 1
+    candidate = "#{base}-#{number += 1}" while taken.include?(candidate)
+    self.permalink = candidate
+  end
+
+  def render_html
+    return unless new_record? || filter_changed? || body_changed? || excerpt_changed?
+
+    self.body_html = TextFilter.render(body, filter)
+    self.excerpt_html = TextFilter.render(excerpt, filter)
+  end
+
+  def revision_needed? = new_record? || (!skip_revision && VERSIONED.intersect?(changed))
+  def bump_version = self.version += 1
+
+  def record_revision
+    versions.create!(version:, updater:, title:, excerpt:, body:, filter:, published_at:)
+    versions.where(version: ..(version - VERSION_LIMIT)).delete_all
+    events.create!(site:, user: updater || user, mode: version == 1 ? "publish" : "edit", title:, body: excerpt.presence || body)
+  end
+
+  def neighbour(section, step)
+    section ||= sections.first
+    return if published_at.nil? || (section && !sections.include?(section))
+
+    if section&.paged?
+      ids = section.ordered_articles.pluck(:id)
+      index = ids.index(id)&.+(step)
+      return index && index >= 0 && ids[index] ? self.class.find(ids[index]) : nil
+    end
+
+    scope = (section ? section.articles : site.articles).published
+    if step.positive?
+      scope.where("(articles.published_at, articles.id) > (?, ?)", published_at, id).order(:published_at, :id).first
+    else
+      scope.where("(articles.published_at, articles.id) < (?, ?)", published_at, id).newest_first.first
+    end
+  end
+end

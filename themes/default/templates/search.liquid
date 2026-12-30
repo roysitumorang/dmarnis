@@ -1,0 +1,5 @@
+<h1>Search</h1>
+{% if search_string == blank %}<p>Type something in the search box below.</p>
+{% else %}<p>{{ search_count | pluralize: 'article' }} matching “{{ search_string }}”</p>
+{% for article in articles %}{% include 'summary' %}{% endfor %}
+<p>{% if previous_page != blank %}<a href="{{ previous_page }}">Newer results</a>{% endif %} {% if next_page != blank %}<a href="{{ next_page }}">Older results</a>{% endif %}</p>{% endif %}

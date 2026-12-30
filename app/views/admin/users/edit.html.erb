@@ -1,0 +1,3 @@
+<% content_for :title, @user.login_was %>
+<h1><%= @user == current_user ? "Your profile" : @user.login_was %></h1>
+<%= render "form", user: @user %>

@@ -1,0 +1,9 @@
+<%= form_with model: record, url: (record.persisted? ? admin_site_path(record) : admin_sites_path), scope: :site, class: "narrow" do |f| %>
+  <%= errors_for record %>
+  <%= field(f, :title) { |o| f.text_field :title, required: true, **o } %>
+  <%= field(f, :subtitle) { |o| f.text_field :subtitle, **o } %>
+  <%= field(f, :host, hint: "The domain visitors use, without https:// or www.") { |o| f.text_field :host, required: true, **o } %>
+  <%= field(f, :email, "Contact email") { |o| f.email_field :email, **o } %>
+  <%= field(f, :timezone, "Time zone") { |o| f.select :timezone, time_zone_options, {}, o } %>
+  <div class="actions"><%= f.submit "Save" %></div>
+<% end %>

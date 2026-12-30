@@ -1,0 +1,25 @@
+<% content_for :title, "Design" %>
+<h1>Design</h1>
+<ul class="list">
+  <% @themes.each do |theme| %>
+    <li>
+      <% if theme.preview %><%= image_tag preview_admin_theme_path(theme), alt: "", class: "theme-preview" %><% end %>
+      <div class="grow"><strong><%= theme.title %></strong> <% if theme == @current %><span class="badge">Current</span><% end %>
+        <p class="muted"><%= [ theme.version, theme.author, theme.summary ].compact_blank.join(" · ") %></p></div>
+      <span class="row-actions">
+        <%= link_to "Edit files", admin_theme_files_path(theme) %>
+        <%= link_to "Export", export_admin_theme_path(theme) %>
+        <% unless theme == @current %>
+          <%= button_to "Activate", activate_admin_theme_path(theme), class: "link" %>
+          <%= button_to "Delete", admin_theme_path(theme), method: :delete, class: "link danger", data: { confirm: "Delete this theme?" } %>
+        <% end %>
+      </span>
+    </li>
+  <% end %>
+</ul>
+<h2>Import a theme</h2>
+<%= form_with url: admin_themes_path, multipart: true, class: "inline" do |f| %>
+  <%= f.file_field :theme, accept: ".zip", required: true, "aria-label": "Theme zip file" %>
+  <%= f.submit "Import" %>
+<% end %>
+<p class="muted">Only import themes you trust: they control everything visitors see.</p>

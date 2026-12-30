@@ -1,0 +1,11 @@
+<% content_for :title, @record.title_was %>
+<h1><%= @record.title_was %></h1>
+<%= render "form", record: @record %>
+<% unless @record == site %>
+  <h2>Delete this site</h2>
+  <p>This permanently deletes its articles, comments, files and themes.</p>
+  <%= form_with url: admin_site_path(@record), method: :delete, class: "inline" do |f| %>
+    <%= f.text_field :confirm_host, "aria-label": "Type #{@record.host_was} to confirm", placeholder: @record.host_was, required: true %>
+    <%= f.submit "Delete site", class: "danger" %>
+  <% end %>
+<% end %>

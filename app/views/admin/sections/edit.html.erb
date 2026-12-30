@@ -1,0 +1,16 @@
+<% content_for :title, @section.name_was %>
+<h1><%= @section.name_was %></h1>
+<%= render "form", section: @section %>
+<% if @section.paged? %>
+  <h2>Page order</h2>
+  <p class="muted">The first page is shown at /<%= @section.path %>.</p>
+  <ul class="list sortable" data-sort-url="<%= order_articles_admin_section_path(@section) %>">
+    <% @section.articles.order("assigned_sections.position", :id).each do |article| %>
+      <li data-id="<%= article.id %>" draggable="true"><div class="grow"><%= link_to article.title, edit_admin_article_path(article) %> <%= article_status(article) %></div>
+        <span class="row-actions">
+          <button type="button" class="link" data-move="-1" aria-label="Move <%= article.title %> up">↑</button>
+          <button type="button" class="link" data-move="1" aria-label="Move <%= article.title %> down">↓</button>
+        </span></li>
+    <% end %>
+  </ul>
+<% end %>

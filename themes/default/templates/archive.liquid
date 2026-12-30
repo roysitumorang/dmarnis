@@ -1,0 +1,2 @@
+<h1>{{ archive_date | format_date: 'my' }}</h1>
+{% for article in articles %}{% include 'summary' %}{% else %}<p>Nothing was published this month.</p>{% endfor %}

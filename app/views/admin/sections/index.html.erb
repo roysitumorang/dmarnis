@@ -1,0 +1,18 @@
+<% content_for :title, "Sections" %>
+<h1>Sections</h1>
+<p class="muted">Blog sections list articles by date. Page sections show one article at a time, in the order you choose. Drag to reorder, or use the arrow buttons.</p>
+<ul class="list sortable" data-sort-url="<%= order_admin_sections_path %>">
+  <% @sections.each do |section| %>
+    <li data-id="<%= section.id %>" draggable="true">
+      <div class="grow"><%= link_to section.name, edit_admin_section_path(section) %>
+        <span class="muted">/<%= section.path %> · <%= section.paged? ? "Pages" : "Blog" %> · <%= pluralize @counts.fetch(section.id, 0), "article" %></span></div>
+      <span class="row-actions">
+        <button type="button" class="link" data-move="-1" aria-label="Move <%= section.name %> up">↑</button>
+        <button type="button" class="link" data-move="1" aria-label="Move <%= section.name %> down">↓</button>
+        <%= button_to "Delete", admin_section_path(section), method: :delete, class: "link danger", data: { confirm: "Delete this section? Its articles are kept." } unless section.home? %>
+      </span>
+    </li>
+  <% end %>
+</ul>
+<h2>New section</h2>
+<%= render "form", section: @section %>

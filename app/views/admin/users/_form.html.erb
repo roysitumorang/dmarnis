@@ -1,0 +1,9 @@
+<%= form_with model: user, url: (user.persisted? ? admin_user_path(user) : admin_users_path), scope: :user, class: "narrow" do |f| %>
+  <%= errors_for user %>
+  <%= field(f, :login) { |o| f.text_field :login, required: true, autocapitalize: "none", **o } %>
+  <%= field(f, :email) { |o| f.email_field :email, required: true, **o } %>
+  <%= field(f, :filter, "Usual text format") { |o| f.select :filter, TextFilter.options, {}, o } %>
+  <%= field(f, :password, user.persisted? ? "New password" : "Password", hint: user.persisted? ? "Leave blank to keep the current one." : "At least 8 characters.") { |o| f.password_field :password, autocomplete: "new-password", required: !user.persisted?, minlength: 8, **o } %>
+  <%= field(f, :password_confirmation, "Type it again") { |o| f.password_field :password_confirmation, autocomplete: "new-password", required: !user.persisted?, **o } %>
+  <div class="actions"><%= f.submit "Save" %></div>
+<% end %>
