@@ -22,6 +22,7 @@ Rails.application.routes.draw do
           resources :assets, only: %i[update destroy], controller: "asset_assignments"
         end
         resources :autosaves, only: %i[index update destroy]
+        resources :history, only: :index
         resources :trash, only: %i[index update destroy], controller: "trash"
         resources :comments, only: %i[index show update destroy] do
           member do

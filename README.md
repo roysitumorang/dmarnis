@@ -29,7 +29,7 @@ Everything is under `/api/v1`. Errors look like `{"error": "...", "fields": {"ti
 | `POST /views` | `{views: {article id: count}}`, sent by the client every few seconds |
 | `GET`, `POST`, `DELETE /session` | Who is logged in, log in, log out |
 | `POST`, `PATCH /password` | Ask for a reset link, use it |
-| `/admin/...` | Articles, versions, autosaves, trash, comments, sections, assets, users, sites, redirects, settings. See `config/routes.rb` |
+| `/admin/...` | Articles, versions, views, autosaves, trash, comments, sections, assets, users, sites, redirects, settings, change history. See `config/routes.rb` |
 
 - Logging in sets an HttpOnly cookie. Every request that changes something must send `X-Dmarnis-Client: 1` (any value). Other websites can't send that header, which is what stops them acting for a logged-in user.
 - The site is chosen by host name. The client passes the visitor's host in `X-Forwarded-Host` and address in `X-Forwarded-For`.
@@ -46,8 +46,8 @@ Everything is under `/api/v1`. Errors look like `{"error": "...", "fields": {"ti
 - **Moved articles** get an automatic redirect from their old address.
 - **Who did what.** Content tables have `created_by`, `updated_by` and `deleted_by` beside their times; link tables have the first two. Database triggers fill them in, so bulk updates and plain SQL count too. Empty means a visitor or the system did it.
 - **Views** are kept as one total per article and day, in the site's time zone. They are page views, not unique visitors.
-- **Every change is logged** in `audit_logs` for a year, with old and new values. `bin/rails 'dmarnis:history[articles,ID]'` shows one row's history. Passwords and keys are never written there. The log does keep commenters' names, emails and addresses after a comment is gone.
-- **Deleting** hides something for 30 days before it is removed for good. `bin/rails 'dmarnis:restore[Comment,ID]'` brings it back. `updated_at` on a site also moves when anything in it changes; `updated_by` doesn't.
+- **Every change is logged** in `audit_logs` for a year, with old and new values. The admin shows it under History, and `bin/rails 'dmarnis:history[articles,ID]'` shows one row's. Passwords and keys are never written there. The log does keep commenters' names, emails and addresses after a comment is gone.
+- **Deleting** hides something for 30 days before it is removed for good. Until then the admin's trash or `bin/rails 'dmarnis:restore[Comment,ID]'` brings it back. `updated_at` on a site also moves when anything in it changes; `updated_by` doesn't.
 - **Times** are `timestamptz`.
 - **Ids** are UUID v7, made by PostgreSQL's `uuidv7()`. They sort by creation time.
 
