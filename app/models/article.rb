@@ -48,11 +48,7 @@ class Article < ApplicationRecord
           query: query.to_s, like: "%#{sanitize_sql_like(query.to_s)}%")
   }
 
-  def self.purge_trash(site = nil)
-    scope = trashed.where(deleted_at: ...TRASH_DAYS.days.ago)
-    scope = scope.where(site:) if site
-    scope.find_each(&:destroy!)
-  end
+  def self.purge_trash = trashed.where(deleted_at: ...TRASH_DAYS.days.ago).find_each(&:destroy!)
 
   def trashed? = deleted_at.present?
   def published? = persisted? && !trashed? && published_at.present? && published_at <= Time.current

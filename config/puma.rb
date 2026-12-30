@@ -37,3 +37,10 @@ plugin :tmp_restart
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
+
+# Run background jobs in this process, in threads. SOLID_QUEUE_IN_PUMA=0 turns
+# this off for setups that run bin/jobs separately.
+unless ENV["SOLID_QUEUE_IN_PUMA"] == "0"
+  plugin :solid_queue
+  solid_queue_mode :async
+end

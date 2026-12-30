@@ -1,7 +1,5 @@
 class Api::V1::Admin::OverviewController < Api::V1::Admin::BaseController
   def show
-    Article.purge_trash(site)
-    Autosave.purge_expired
     render json: {
       events: site.events.newest_first.includes(:user).limit(50).map { |event| present.event(event) },
       waiting_comments: site.comments.unapproved.count,

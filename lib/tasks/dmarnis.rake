@@ -1,8 +1,22 @@
 namespace :dmarnis do
-  desc "Delete articles trashed over 30 days ago and old unsaved copies (also happens when an admin opens the overview)"
-  task purge: :environment do
-    Article.purge_trash
-    Autosave.purge_expired
+  desc "Empty old trash and other leftovers now instead of tonight"
+  task(purge: :environment) { PurgeJob.perform_now }
+
+  desc "Show what background jobs are doing"
+  task jobs: :environment do
+    puts "waiting #{SolidQueue::ReadyExecution.count}, scheduled #{SolidQueue::ScheduledExecution.count}, " \
+         "running #{SolidQueue::ClaimedExecution.count}, failed #{SolidQueue::FailedExecution.count}"
+    puts "No job runner is active. Start the web server, or bin/jobs." if SolidQueue::Process.where(kind: "Worker").none?
+    SolidQueue::FailedExecution.includes(:job).order(created_at: :desc).limit(20).each do |failure|
+      puts "#{failure.created_at.iso8601} #{failure.job.class_name}: #{failure.message.to_s.truncate(150)}"
+    end
+  end
+
+  desc "Try failed background jobs again"
+  task retry_failed: :environment do
+    jobs = SolidQueue::Job.where(id: SolidQueue::FailedExecution.select(:job_id)).to_a
+    SolidQueue::FailedExecution.retry_all(jobs)
+    puts "#{jobs.size} put back in the queue."
   end
 
   desc "Rebuild the stored HTML of every article, e.g. to give older pictures smaller sizes"

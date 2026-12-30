@@ -6,6 +6,7 @@ gem "rails", "~> 8.1.4"
 gem "pg", "~> 1.6"
 gem "puma", ">= 7.0"
 gem "bcrypt", "~> 3.1"
+gem "solid_queue", "~> 1.7"
 
 # Text filters
 gem "RedCloth", "~> 4.3"

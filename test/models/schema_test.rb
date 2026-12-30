@@ -6,7 +6,7 @@ class SchemaTest < ActiveSupport::TestCase
     (connection.tables - %w[schema_migrations ar_internal_metadata]).each do |table|
       id = connection.columns(table).find { |column| column.name == "id" }
       assert_equal [ :uuid, "uuidv7()" ], [ id.type, id.default_function ], table
-      connection.columns(table).select { |column| column.name.end_with?("_id") }.each do |column|
+      connection.columns(table).select { |column| column.name.end_with?("_id") && !column.name.start_with?("active_job_") }.each do |column|
         assert_equal :uuid, column.type, "#{table}.#{column.name}"
       end
     end

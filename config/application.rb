@@ -24,6 +24,11 @@ module Dmarnis
 
     config.x.mail_from = ENV.fetch("MAIL_FROM", "dmarnis@localhost")
 
+    # Jobs are kept in PostgreSQL. Finished ones are cleared after a day.
+    config.active_job.queue_adapter = :solid_queue
+    config.solid_queue.clear_finished_jobs_after = 1.day
+    config.action_mailer.delivery_job = "MailJob"
+
     config.active_storage.variant_processor = :vips
     config.generators.system_tests = nil
     config.generators { |generators| generators.orm :active_record, primary_key_type: :uuid }
