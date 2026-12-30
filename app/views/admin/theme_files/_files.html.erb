@@ -1,8 +1,0 @@
-<% { "Layouts" => @theme.layouts, "Templates" => @theme.templates, "Styles, scripts and images" => @theme.resources }.each do |label, files| %>
-  <h2><%= label %></h2>
-  <ul>
-    <% files.map { |file| file.basename.to_s }.each do |name| %>
-      <li><%= Theme::TEXT.include?(File.extname(name)) ? link_to(name, edit_admin_theme_file_path(@theme, name), "aria-current": ("page" if name == params[:id])) : name %></li>
-    <% end %>
-  </ul>
-<% end %>

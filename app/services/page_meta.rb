@@ -1,65 +1,34 @@
-# The tags search engines and link previews read. They are added to every theme's
-# <head>; anything the theme already writes itself is left alone.
+# What search engines and link previews should be told about a page.
 class PageMeta
   DESCRIPTION_LENGTH = 160
   HIDDEN = %i[error search].freeze
 
-  def initialize(site, base_url:, path:, type:, section: nil, article: nil, noindex: false)
+  def initialize(site, base_url:, path:, type:, section: nil, article: nil)
     @site = site
     @base_url = base_url
     @path = path
     @type = type
     @section = section
     @article = article
-    @noindex = noindex || HIDDEN.include?(type)
   end
 
-  def insert_into(html)
-    opening, closing = html.index(/<head[\s>]/i), html.index("</head>")
-    return html unless opening && closing && opening < closing
+  def to_h
+    return { title:, noindex: true } if HIDDEN.include?(@type)
 
-    head = html[opening...closing]
-    additions = tags.reject { |pattern, _| head.match?(pattern) }.map(&:last)
-    html.dup.insert(closing, "#{additions.join("\n")}\n")
+    { title:, description: description.presence, canonical_url: "#{@base_url}#{@article ? @site.canonical_path(@article) : @path}",
+      type: @article ? "article" : "website", image_url: image, published_at: @article&.published_at&.utc, noindex: false }
   end
 
   private
 
-  def tags
-    return [ meta(:name, "robots", "noindex") ] if @noindex
-
-    [
-      [ /rel=["']?canonical/i, %(<link rel="canonical" href="#{escape(url)}">) ],
-      meta(:name, "description", description),
-      meta(:property, "og:title", title),
-      meta(:property, "og:type", @article ? "article" : "website"),
-      meta(:property, "og:url", url),
-      meta(:property, "og:site_name", @site.title),
-      meta(:property, "og:description", description),
-      meta(:property, "og:image", image),
-      (meta(:property, "article:published_time", @article.published_at&.utc&.iso8601) if @article),
-      meta(:name, "twitter:card", image ? "summary_large_image" : "summary")
-    ].compact
-  end
-
-  def meta(attribute, name, value)
-    return if value.blank?
-
-    [ /#{attribute}=["']?#{Regexp.escape(name)}["'\s>]/i, %(<meta #{attribute}="#{name}" content="#{escape(value)}">) ]
-  end
-
-  def url = @url ||= "#{@base_url}#{@article ? @site.canonical_path(@article) : @path}"
   def title = @article&.title || (@section.name if @section && !@section.home?) || @site.title
 
   def description
-    @description ||=
-      if @article
-        @article.meta_description.presence || plain(@article.excerpt_html).presence || plain(@article.body_html)
-      elsif @section.nil? || @section.home?
-        @site.subtitle.to_s
-      else
-        ""
-      end
+    if @article
+      @article.meta_description.presence || plain(@article.excerpt_html).presence || plain(@article.body_html)
+    elsif @section.nil? || @section.home?
+      @site.subtitle.to_s
+    end
   end
 
   def plain(html)
@@ -68,15 +37,10 @@ class PageMeta
   end
 
   # The first attached picture, or else the first one shown in the article.
-  def image
-    return @image if defined?(@image)
-
-    @image = @article && absolute(attached_image || body_image)
-  end
+  def image = @article && absolute(attached_image || body_image)
 
   def attached_image
-    asset = @article.assets.with_attached_file.find { |candidate| candidate.image? && candidate.content_type != "image/svg+xml" }
-    Rails.application.routes.url_helpers.rails_storage_proxy_path(asset.file, only_path: true) if asset
+    @article.assets.with_attached_file.find { |asset| asset.image? && asset.content_type != "image/svg+xml" }&.url
   end
 
   def body_image
@@ -89,6 +53,4 @@ class PageMeta
     when %r{\A/(?!/)} then "#{@base_url}#{source}"
     end
   end
-
-  def escape(value) = ERB::Util.html_escape(value.to_s)
 end

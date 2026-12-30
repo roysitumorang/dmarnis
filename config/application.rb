@@ -17,8 +17,11 @@ module Dmarnis
     config.load_defaults 8.1
     config.autoload_lib(ignore: %w[assets tasks])
 
-    # Each site gets its own copy of its themes under here.
-    config.x.themes_root = ENV.fetch("THEMES_ROOT") { Rails.root.join("storage/themes").to_s }
+    config.api_only = true
+    # Logging in uses a cookie, which API-only apps leave out.
+    config.middleware.use ActionDispatch::Cookies
+    config.action_controller.wrap_parameters_by_default = false
+
     config.x.mail_from = ENV.fetch("MAIL_FROM", "dmarnis@localhost")
 
     config.active_storage.variant_processor = :vips

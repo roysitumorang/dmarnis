@@ -48,15 +48,6 @@ class ResponsiveImagesTest < ActiveSupport::TestCase
     assert_match "srcset", article.reload.body_html
   end
 
-  test "templates can show an asset" do
-    site = @site
-    asset = picture(600, 400)
-    html = Liquid::Template.parse("{{ asset | asset_image: '<b>' }}", environment: LiquidSupport.environment)
-                           .render({ "asset" => asset.to_liquid }, registers: { site: })
-    assert_equal "<b>", Nokogiri::HTML5.fragment(html).at_css("img")["alt"]
-    assert_match "srcset", html
-  end
-
   private
 
   def picture(width, height)

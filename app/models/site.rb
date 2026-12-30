@@ -14,7 +14,7 @@ class Site < ApplicationRecord
 
   normalizes :host, with: ->(value) { value.strip.downcase }
   normalizes :permalink_style, :search_path, :tag_path, with: ->(value) { value.strip.downcase.gsub(%r{\A/+|/+\z}, "") }
-  normalizes :tag_layout, :akismet_key, :akismet_url, with: ->(value) { value.strip.presence }
+  normalizes :akismet_key, :akismet_url, with: ->(value) { value.strip.presence }
 
   validates :title, presence: true
   validates :host, format: { with: /\A[a-z0-9]([a-z0-9\-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]*[a-z0-9])?)*\z/ }, uniqueness: true
@@ -26,8 +26,6 @@ class Site < ApplicationRecord
   validate :permalink_style_is_usable
 
   after_create { sections.create!(name: "Home", path: "") }
-  after_create_commit :install_default_theme
-  after_destroy_commit { FileUtils.rm_rf(themes_path) }
 
   # Falls back to the oldest site, so a single-site install works on any host name.
   def self.for_host(host)
@@ -36,7 +34,6 @@ class Site < ApplicationRecord
 
   def home_section = sections.find(&:home?)
   def users = User.for_site(self)
-  def accept_comments? = comment_age > -1
   def akismet? = akismet_key.present? && akismet_url.present?
   def tags = Tag.where(id: Tagging.where(taggable: articles.published).select(:tag_id)).order(:name)
 
@@ -75,40 +72,6 @@ class Site < ApplicationRecord
   def content_version
     [ id, updated_at.to_f, articles.published.maximum(:published_at).to_f ]
   end
-
-  # ---- themes ----
-
-  def themes_path = Pathname(Rails.configuration.x.themes_root).join("site-#{id}")
-
-  def themes
-    return [] unless themes_path.directory?
-
-    themes_path.children.select(&:directory?).sort.map { |path| Theme.new(path) }
-  end
-
-  def theme
-    find_theme(current_theme) || themes.first || install_default_theme
-  end
-
-  def find_theme(name)
-    return unless name.to_s.match?(Theme::NAME)
-
-    path = themes_path.join(name)
-    Theme.new(path) if path.directory?
-  end
-
-  def activate_theme!(theme) = update!(current_theme: theme.name)
-
-  def install_default_theme
-    target = themes_path.join("default")
-    unless target.exist?
-      FileUtils.mkdir_p(themes_path)
-      FileUtils.cp_r(Rails.root.join("themes/default"), target)
-    end
-    Theme.new(target)
-  end
-
-  def to_liquid(section = nil) = SiteDrop.new(self, section)
 
   private
 

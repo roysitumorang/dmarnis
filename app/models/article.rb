@@ -23,7 +23,7 @@ class Article < ApplicationRecord
 
   before_validation :assign_permalink
   validates :title, presence: true
-  validates :permalink, format: { with: /\A[\w\-]+\z/ }, uniqueness: { scope: :site_id, conditions: -> { kept } }
+  validates :permalink, format: { with: /\A[\w\-]+\z/ }, uniqueness: { scope: :site_id, conditions: -> { kept } }, if: :title?
   validates :meta_description, length: { maximum: 300 }
   validates :filter, inclusion: { in: ->(_) { TextFilter.keys } }
   validates :comment_age, numericality: { only_integer: true, greater_than_or_equal_to: -1 }
@@ -113,8 +113,6 @@ class Article < ApplicationRecord
       comments_count = (SELECT count(*) FROM comments WHERE comments.article_id = articles.id AND comments.approved)
     SQL
   end
-
-  def to_liquid(mode: :list, page: false) = ArticleDrop.new(self, mode:, page:)
 
   private
 

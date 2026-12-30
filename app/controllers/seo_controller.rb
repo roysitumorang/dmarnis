@@ -1,4 +1,4 @@
-class SeoController < ApplicationController
+class SeoController < XmlController
   def sitemap
     return unless stale?(etag: [ site.content_version, canonical_base_url ])
 
