@@ -26,6 +26,7 @@ Everything is under `/api/v1`. Errors look like `{"error": "...", "fields": {"ti
 | --- | --- |
 | `GET /page?path=/any/address` | What a public address shows: its `type`, `meta` tags, the `site`, and the content. Unknown addresses are 404 with `type: "error"`; moved ones have `type: "redirect"` |
 | `POST /comments` | `{article_id, comment: {author, author_email, author_url, body}, preview}` |
+| `POST /views` | `{views: {article id: count}}`, sent by the client every few seconds |
 | `GET`, `POST`, `DELETE /session` | Who is logged in, log in, log out |
 | `POST`, `PATCH /password` | Ask for a reset link, use it |
 | `/admin/...` | Articles, versions, autosaves, trash, comments, sections, assets, users, sites, redirects, settings. See `config/routes.rb` |
@@ -36,7 +37,7 @@ Everything is under `/api/v1`. Errors look like `{"error": "...", "fields": {"ti
 
 ## Good to know
 
-- **Don't expose the API directly.** Only the client, or a proxy you run, should reach it, because it trusts `X-Forwarded-Host`.
+- **Don't expose the API directly.** Only the client, or a proxy you run, should reach it, because it trusts `X-Forwarded-Host` and the view counts it is sent.
 - **Pages** are cached in memory per process. Any content change moves a site to new cache keys, so nothing has to be expired.
 - **Permalink dates** are in UTC, so changing a site's time zone doesn't break links.
 - **Background jobs** are kept in PostgreSQL by [Solid Queue](https://github.com/rails/solid_queue) and run inside the web server, so there is nothing else to start. They send mail, make picture copies, ask Akismet about comments, and empty the trash every night after 30 days.
@@ -44,6 +45,7 @@ Everything is under `/api/v1`. Errors look like `{"error": "...", "fields": {"ti
 - **Pictures** uploaded under Assets get WebP copies in up to four widths when an article using them is saved. `bin/rails dmarnis:rerender` does it for older articles.
 - **Moved articles** get an automatic redirect from their old address.
 - **Who did what.** Content tables have `created_by`, `updated_by` and `deleted_by` beside their times; link tables have the first two. Database triggers fill them in, so bulk updates and plain SQL count too. Empty means a visitor or the system did it.
+- **Views** are kept as one total per article and day, in the site's time zone. They are page views, not unique visitors.
 - **Every change is logged** in `audit_logs` for a year, with old and new values. `bin/rails 'dmarnis:history[articles,ID]'` shows one row's history. Passwords and keys are never written there. The log does keep commenters' names, emails and addresses after a comment is gone.
 - **Deleting** hides something for 30 days before it is removed for good. `bin/rails 'dmarnis:restore[Comment,ID]'` brings it back. `updated_at` on a site also moves when anything in it changes; `updated_by` doesn't.
 - **Times** are `timestamptz`.

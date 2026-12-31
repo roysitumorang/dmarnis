@@ -17,6 +17,7 @@ class Article < ApplicationRecord
   has_many :events, dependent: :delete_all
   has_many :versions, -> { order(version: :desc) }, class_name: "ArticleVersion", dependent: :delete_all
   has_many :autosaves, dependent: :delete_all
+  has_many :views, class_name: "ArticleView", dependent: :delete_all
 
   # Set to save an edit without recording a new revision.
   attr_accessor :skip_revision
@@ -37,6 +38,9 @@ class Article < ApplicationRecord
   scope :published, -> { kept.where(published_at: ..Time.current) }
   scope :drafts, -> { kept.where(published_at: nil) }
   scope :newest_first, -> { order(published_at: :desc, id: :desc) }
+  scope :most_viewed_first, -> {
+    order(Arel.sql("(SELECT sum(views) FROM article_views WHERE article_id = articles.id) DESC NULLS LAST, articles.id DESC"))
+  }
   scope :in_month, ->(year, month) {
     from = Time.utc(year, month)
     where(published_at: from...from.next_month)

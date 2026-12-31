@@ -11,9 +11,9 @@ class AdminPresenter
   def page(paginator, &) = { items: paginator.map(&), page: paginator.page, pages: paginator.pages, total: paginator.total }
   def can_remove?(record) = @user.admin_of?(@site) || record.user_id == @user.id
 
-  def article_row(article)
+  def article_row(article, views:)
     { id: article.id, title: article.title, status: article.status, author: article.user.login, sections: article.sections.map(&:name),
-      comments_count: article.comments_count, published_at: article.published_at }
+      comments_count: article.comments_count, views:, published_at: article.published_at }
   end
 
   def article(article)

@@ -6,6 +6,7 @@ Rails.application.routes.draw do
       # What a public address shows: GET /api/v1/page?path=/2026/1/1/hello
       get "page", to: "pages#show"
       post "comments", to: "comments#create"
+      post "views", to: "views#create"
       resource :session, only: %i[show create destroy]
       resource :password, only: %i[create update]
 
@@ -15,6 +16,7 @@ Rails.application.routes.draw do
         resources :events, only: :destroy
         resources :articles, only: %i[index show create update destroy] do
           member { get :preview }
+          resource :views, only: :show
           resources :versions, only: :show, param: :version
           resources :comments, only: :create
           resources :assets, only: %i[update destroy], controller: "asset_assignments"
