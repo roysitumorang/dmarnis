@@ -14,5 +14,12 @@ jobs:
           persist-credentials: false
       - uses: ruby/setup-ruby@v1
       - run: |
+          missing=""
+          while read -r name version; do
+            code=$(curl -s --retry 3 -o /dev/null -w '%{http_code}' "https://rubygems.org/api/v2/rubygems/$name/versions/$version.json")
+            [ "$code" = 200 ] || { echo "MISSING $name $version ($code)"; missing="$missing $name"; }
+            sleep 0.15
+          done < <(sed -n '/^CHECKSUMS/,/^$/p' Gemfile.lock | sed -nE 's/^  ([^ ]+) \(([^)]+)\).*/\1 \2/p')
+          [ -z "$missing" ] || bundle lock --update $missing
           bundle lock --add-checksums
           echo "LOCK:$(base64 -w0 Gemfile.lock)"
