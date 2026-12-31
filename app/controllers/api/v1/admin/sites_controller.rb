@@ -3,7 +3,7 @@ class Api::V1::Admin::SitesController < Api::V1::Admin::BaseController
   before_action :find_record, only: %i[show update destroy]
 
   def index
-    scope = Site.order(:id)
+    scope = Site.kept.order(:id)
     if params[:q].present?
       scope = scope.where("host ILIKE :like OR title ILIKE :like", like: "%#{Site.sanitize_sql_like(params[:q])}%")
     end
@@ -21,17 +21,17 @@ class Api::V1::Admin::SitesController < Api::V1::Admin::BaseController
     @record.update(site_params) ? render(json: present.site(@record)) : render_invalid(@record)
   end
 
-  # Deletes everything in the site, so the host name has to be sent along.
+  # Takes everything in the site offline, so the host name has to be sent along.
   def destroy
     return render_error("You can't delete the site you're using.", :forbidden) if @record == site
     return render_error("Type the host name to confirm.", :unprocessable_content) if params[:confirm_host] != @record.host
 
-    @record.destroy!
+    @record.trash!
     head :no_content
   end
 
   private
 
-  def find_record = @record = Site.find(params[:id])
+  def find_record = @record = Site.kept.find(params[:id])
   def site_params = params.expect(site: %i[title subtitle host email timezone])
 end

@@ -1,5 +1,6 @@
 class Asset < ApplicationRecord
   include Taggable
+  include Trashable
 
   MAX_SIZE = 30.megabytes
   THUMBNAILS = { thumb: [ 240, 240 ], tiny: [ 100, 100 ] }.freeze

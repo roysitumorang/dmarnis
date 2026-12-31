@@ -20,7 +20,7 @@ class AdminPresenter
     article.slice(:id, :title, :permalink, :excerpt, :body, :meta_description, :filter, :comment_age, :tag_list, :version).merge(
       status: article.status, published_at: article.published_at&.strftime("%Y-%m-%dT%H:%M"), section_ids: article.section_ids,
       url: (@site.article_path(article) if article.published?), can_remove: can_remove?(article),
-      assets: article.assigned_assets.includes(asset: { file_attachment: :blob }).map { |assigned| asset_row(assigned.asset).merge(label: assigned.label) },
+      assets: article.assigned_assets.joins(:asset).merge(Asset.kept).includes(asset: { file_attachment: :blob }).map { |assigned| asset_row(assigned.asset).merge(label: assigned.label) },
       versions: article.versions.includes(:updater).map { |version| { version: version.version, updater: version.updater&.login, created_at: version.created_at } }
     )
   end

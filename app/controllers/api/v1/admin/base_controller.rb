@@ -2,8 +2,12 @@
 # Everything else needs a site administrator, and managing sites needs a global one.
 class Api::V1::Admin::BaseController < ApplicationController
   before_action :require_login
+  # Credits every change to the person logged in, all or nothing per request.
+  around_action :act_as_current_user, unless: -> { request.get? || request.head? }
 
   private
+
+  def act_as_current_user(&) = Audit.as(current_user, &)
 
   def present = @present ||= AdminPresenter.new(site, current_user)
   def site_admin? = current_user.admin_of?(site)

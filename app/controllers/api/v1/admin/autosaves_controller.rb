@@ -12,7 +12,9 @@ class Api::V1::Admin::AutosavesController < Api::V1::Admin::BaseController
     fields = params.expect(article: [ *Autosave::FIELDS, section_ids: [] ])
     autosave = site.autosaves.find_or_initialize_by(id: params[:id], user: current_user)
     autosave.assign_attributes(article:, fields: fields.to_h, updated_at: Time.current)
-    autosave.save ? head(:no_content) : render_error("This is too long to keep a copy of.", :content_too_large)
+    # The savepoint keeps the request's transaction usable after a conflict.
+    saved = Autosave.transaction(requires_new: true) { autosave.save }
+    saved ? head(:no_content) : render_error("This is too long to keep a copy of.", :content_too_large)
   rescue ActiveRecord::RecordNotUnique # the id belongs to someone else
     render_error "Not found", :not_found
   end

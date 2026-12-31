@@ -9,6 +9,7 @@ class ApplicationController < ActionController::API
   before_action :require_client_header, unless: -> { request.get? || request.head? }
 
   rescue_from ActiveRecord::RecordNotFound, with: -> { render_error "Not found", :not_found }
+  rescue_from ActiveRecord::RecordInvalid, with: ->(error) { render_invalid error.record }
   rescue_from ActiveRecord::NotNullViolation, with: -> { render_error "A required value is missing.", :unprocessable_content }
   rescue_from ActionController::ParameterMissing, with: ->(error) { render_error error.message, :bad_request }
 

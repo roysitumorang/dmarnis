@@ -228,14 +228,14 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     api_post "/admin/redirects", { redirect: { source: "old", target: "/new" } }
     api_delete "/admin/redirects/#{json['id']}"
-    assert_equal 0, Redirect.count
+    assert_equal 0, @site.redirects.count
 
     api_post "/admin/sites", { site: { title: "Two", host: "two.example", timezone: "UTC" } }
     two = json["id"]
     api_delete "/admin/sites/#{two}", { confirm_host: "wrong" }
     assert Site.exists?(two)
     api_delete "/admin/sites/#{two}", { confirm_host: "two.example" }
-    assert_not Site.exists?(two)
+    assert Site.find(two).trashed?
   end
 
   test "the activity feed needs a password" do

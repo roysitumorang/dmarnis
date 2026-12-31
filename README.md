@@ -6,7 +6,7 @@ It has no pages of its own. [dmarnis-client](https://github.com/roysitumorang/dm
 
 ## Run it
 
-Needs Ruby 3.3 or newer (`.ruby-version` pins 4.1.0), PostgreSQL 18 or newer, and libvips for pictures.
+Needs Ruby 3.3 or newer (`.ruby-version` pins 4.1.0), PostgreSQL 18 or newer, and libvips for pictures. Setting up a database also needs PostgreSQL's own `psql`, and running migrations its `pg_dump`, no older than the server.
 
 ```sh
 bundle install
@@ -43,6 +43,10 @@ Everything is under `/api/v1`. Errors look like `{"error": "...", "fields": {"ti
 - **Jobs that keep failing** stay in the database. `bin/rails dmarnis:jobs` shows them and `bin/rails dmarnis:retry_failed` tries them again.
 - **Pictures** uploaded under Assets get WebP copies in up to four widths when an article using them is saved. `bin/rails dmarnis:rerender` does it for older articles.
 - **Moved articles** get an automatic redirect from their old address.
+- **Who did what.** Content tables have `created_by`, `updated_by` and `deleted_by` beside their times; link tables have the first two. Database triggers fill them in, so bulk updates and plain SQL count too. Empty means a visitor or the system did it.
+- **Every change is logged** in `audit_logs` for a year, with old and new values. `bin/rails 'dmarnis:history[articles,ID]'` shows one row's history. Passwords and keys are never written there. The log does keep commenters' names, emails and addresses after a comment is gone.
+- **Deleting** hides something for 30 days before it is removed for good. `bin/rails 'dmarnis:restore[Comment,ID]'` brings it back. `updated_at` on a site also moves when anything in it changes; `updated_by` doesn't.
+- **Times** are `timestamptz`.
 - **Ids** are UUID v7, made by PostgreSQL's `uuidv7()`. They sort by creation time.
 
 ## Production settings

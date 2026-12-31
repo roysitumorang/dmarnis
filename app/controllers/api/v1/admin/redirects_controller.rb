@@ -9,7 +9,7 @@ class Api::V1::Admin::RedirectsController < Api::V1::Admin::BaseController
   end
 
   def destroy
-    site.redirects.find(params[:id]).destroy!
+    site.redirects.find(params[:id]).trash!
     head :no_content
   end
 end

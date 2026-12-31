@@ -1,23 +1,27 @@
 class Site < ApplicationRecord
-  has_many :sections, -> { ordered }, dependent: :destroy
-  # Everything about an article in the trash is hidden, so the plain associations
-  # leave it out. Deleting the site goes through all_articles.
+  include Trashable
+
+  # What is in the trash is hidden, so the plain associations leave it out.
+  # Deleting the site for good goes through the all_ ones, and foreign keys.
+  has_many :all_sections, class_name: "Section", dependent: :destroy
+  has_many :sections, -> { kept.ordered }
   has_many :all_articles, class_name: "Article", dependent: :destroy
   has_many :articles, -> { kept }
-  has_many :comments, -> { on_kept_articles }
-  has_many :assets, dependent: :destroy
-  has_many :events, -> { on_kept_articles }
+  has_many :comments, -> { kept.on_kept_articles }
+  has_many :all_assets, class_name: "Asset", dependent: :destroy
+  has_many :assets, -> { kept }
+  has_many :events, -> { visible }
   has_many :autosaves, dependent: :delete_all
   has_many :memberships, dependent: :delete_all
   has_many :members, through: :memberships, source: :user
-  has_many :redirects, dependent: :delete_all
+  has_many :redirects, -> { kept }
 
   normalizes :host, with: ->(value) { value.strip.downcase }
   normalizes :permalink_style, :search_path, :tag_path, with: ->(value) { value.strip.downcase.gsub(%r{\A/+|/+\z}, "") }
   normalizes :akismet_key, :akismet_url, with: ->(value) { value.strip.presence }
 
   validates :title, presence: true
-  validates :host, format: { with: /\A[a-z0-9]([a-z0-9\-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]*[a-z0-9])?)*\z/ }, uniqueness: true
+  validates :host, format: { with: /\A[a-z0-9]([a-z0-9\-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]*[a-z0-9])?)*\z/ }, uniqueness: { conditions: -> { kept } }
   validates :search_path, :tag_path, format: { with: /\A[\w\-]+\z/ }
   validates :timezone, inclusion: { in: ->(_) { TZInfo::Timezone.all_identifiers } }
   validates :filter, inclusion: { in: ->(_) { TextFilter.keys } }
@@ -29,7 +33,7 @@ class Site < ApplicationRecord
 
   # Falls back to the oldest site, so a single-site install works on any host name.
   def self.for_host(host)
-    find_by(host: host.to_s.downcase.delete_prefix("www.")) || find_by(host: host.to_s.downcase) || order(:id).first
+    kept.find_by(host: host.to_s.downcase.delete_prefix("www.")) || kept.find_by(host: host.to_s.downcase) || kept.order(:id).first
   end
 
   def home_section = sections.find(&:home?)
@@ -74,6 +78,8 @@ class Site < ApplicationRecord
   end
 
   private
+
+  def after_trash_change = nil
 
   def permalink_style_is_usable
     Permalink.new(permalink_style).errors.each { |message| errors.add(:permalink_style, message) }

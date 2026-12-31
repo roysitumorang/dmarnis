@@ -1,4 +1,6 @@
 class Comment < ApplicationRecord
+  include Trashable
+
   belongs_to :site, touch: true
   belongs_to :article
   belongs_to :user, optional: true
@@ -43,6 +45,11 @@ class Comment < ApplicationRecord
   def unapprove! = transaction { event&.delete; update!(approved: false) }
 
   private
+
+  def after_trash_change
+    super
+    refresh_article
+  end
 
   def inherit_from_article
     return unless article

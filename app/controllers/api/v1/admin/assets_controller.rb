@@ -26,7 +26,7 @@ class Api::V1::Admin::AssetsController < Api::V1::Admin::BaseController
     require_ownership_of(@asset)
     return if performed?
 
-    @asset.destroy!
+    @asset.trash!
     head :no_content
   end
 
