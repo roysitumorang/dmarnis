@@ -25,9 +25,19 @@ class AdminPresenter
     )
   end
 
-  def trashed(article)
-    { id: article.id, title: article.title, author: article.user.login, deleted_at: article.deleted_at,
-      comments_count: article.comments.size, can_remove: can_remove?(article) }
+  # deleted_by is an id here; the controller looks all the names up at once.
+  def trashed(item)
+    title, detail =
+      case item
+      when Article then [ item.title, item.user.login ]
+      when Comment then [ item.author, "#{Nokogiri::HTML5.fragment(item.body_html.to_s).text.squish.truncate(140)} (on #{item.article.title})" ]
+      when Asset then [ item.title, item.filename ]
+      when Section then [ item.name, "/#{item.path}" ]
+      when Redirect then [ "/#{item.source}", item.target || "Not found" ]
+      when Site then [ item.title, item.host ]
+      end
+    { id: item.id, title:, detail:, deleted_at: item.deleted_at, deleted_by: item.deleted_by,
+      can_remove: !item.respond_to?(:user_id) || item.is_a?(Comment) || can_remove?(item) }
   end
 
   def autosave(autosave)
