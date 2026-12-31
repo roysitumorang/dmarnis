@@ -1,40 +1,22 @@
-source 'http://rubygems.org'
+source "https://rubygems.org"
 
-gem 'rails', '3.1.1'
+ruby ">= 3.3"
 
-# mongo drivers
-gem 'mongo_mapper'
-gem 'bson_ext'
+gem "rails", "~> 8.1.4"
+gem "pg", "~> 1.6"
+gem "puma", ">= 7.0"
+gem "bcrypt", "~> 3.1"
+gem "solid_queue", "~> 1.7"
 
-# template engine
-gem 'haml'
+# Text filters
+gem "RedCloth", "~> 4.3"
+gem "kramdown", "~> 2.5"
+gem "rouge", ">= 4.0"
 
-# Bundle edge Rails instead:
-# gem 'rails',     :git => 'git://github.com/rails/rails.git'
-
-# Gems used only for assets and not required
-# in production environments by default.
-group :assets do
-  gem 'sass-rails',   '~> 3.1.4'
-  gem 'coffee-rails', '~> 3.1.1'
-  gem 'uglifier', '>= 1.0.3'
-end
-
-gem 'jquery-rails'
-
-# To use ActiveModel has_secure_password
-# gem 'bcrypt-ruby', '~> 3.0.0'
-
-# Use unicorn as the web server
-# gem 'unicorn'
-
-# Deploy with Capistrano
-# gem 'capistrano'
-
-# To use debugger
-# gem 'ruby-debug19', :require => 'ruby-debug'
+# Thumbnails (needs libvips; without it, uploads work but have no thumbnails)
+gem "image_processing", "~> 2.0"
+gem "ruby-vips", "~> 2.2", require: false
 
 group :test do
-  # Pretty printed test output
-  gem 'turn', :require => false
+  gem "minitest", ">= 5.25"
 end

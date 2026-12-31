@@ -1,0 +1,7 @@
+local:
+  service: Disk
+  root: <%= ENV.fetch("UPLOADS_ROOT") { Rails.root.join("storage/uploads") } %>
+
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>

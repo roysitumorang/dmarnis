@@ -1,5 +1,12 @@
-.bundle
-db/*.sqlite3
-log/*.log
-tmp/
-.sass-cache/
+/.bundle
+/vendor/bundle
+/log/*
+/tmp/*
+/storage/*
+!/log/.keep
+!/tmp/.keep
+!/storage/.keep
+/public/assets
+/config/master.key
+/config/credentials.yml.enc
+.env*
